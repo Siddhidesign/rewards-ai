@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -13,24 +12,15 @@ export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>
-        <header className="site-header">
-          <Link href="/" className="brand" aria-label="Rewards home">
-            <span className="brand-mark" aria-hidden="true">R</span>
-            Rewards
-          </Link>
-          <nav>
-            <Link href="/how-it-works">How it works</Link>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer className="site-footer">
-          <p>
-            Prices, cash back and card rates change often. Always confirm on the store, Rakuten and your card
-            issuer before you buy. Not financial advice. We store nothing about you.
-          </p>
-        </footer>
-      </body>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700&display=swap"
+        />
+      </head>
+      <body>{children}</body>
     </html>
   );
 }

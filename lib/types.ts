@@ -28,6 +28,8 @@ export interface Card {
   rates: CardRate[];
   /** "cash" or "points"; points are valued at 1 cent each. */
   currency: "cash" | "points";
+  /** Card art colours. */
+  art?: [string, string];
   /** Shown under the card when it wins. */
   caveat?: string;
 }
@@ -41,12 +43,16 @@ export interface Store {
   /** Rakuten base cash back %, 0 if not on Rakuten. */
   rakutenPct: number;
   rakutenUrl?: string;
+  /** Logo tile colours and letters (a stand-in until real logos are licensed). */
+  brand?: { bg: string; fg: string; mark: string };
 }
 
 export interface Offer {
   title: string;
   storeName: string;
   price: number;
+  /** Regular price before a sale, when the store shows one. */
+  listPrice?: number;
   url: string;
   image?: string;
 }

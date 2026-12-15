@@ -9,7 +9,7 @@ import type { Card } from "@/lib/types";
  */
 export const CARDS_AS_OF = "Seed data, not yet verified";
 
-export const cards: Card[] = [
+const list: Card[] = [
   { id: "citi-double-cash", name: "Citi Double Cash", issuer: "Citi", base: 2, rates: [], currency: "cash" },
   { id: "wf-active-cash", name: "Wells Fargo Active Cash", issuer: "Wells Fargo", base: 2, rates: [], currency: "cash" },
   { id: "cap1-venture-x", name: "Capital One Venture X", issuer: "Capital One", base: 2, rates: [], currency: "points" },
@@ -60,4 +60,23 @@ export const cards: Card[] = [
   { id: "apple-card", name: "Apple Card", issuer: "Goldman Sachs", base: 1, currency: "cash",
     rates: [{ on: ["apple"], pct: 3, note: "at Apple" }],
     caveat: "Earns 2% when you pay with Apple Pay." },
+];
+
+/** Card art by issuer (plain colour fields, no issuer artwork). */
+const ART: Record<string, [string, string]> = {
+  Chase: ["#1a3a6b", "#2d5fa8"], Citi: ["#0b3d6e", "#1e6fb8"], "Capital One": ["#0c2b45", "#3a5a78"],
+  "American Express": ["#2b6f8f", "#7fb2c8"], "Wells Fargo": ["#8a1c1c", "#c43b2f"], Discover: ["#d9661a", "#f39a4a"],
+  "Bank of America": ["#012169", "#c8102e"], Target: ["#b30000", "#e63c3c"], "Goldman Sachs": ["#d9d9d9", "#f5f5f5"],
+};
+const ART_BY_ID: Record<string, [string, string]> = {
+  "amex-gold": ["#9c7a3c", "#d9b66a"], "amex-platinum": ["#8c8f94", "#d3d6da"], "chase-sapphire-reserve": ["#1b2433", "#3b4a63"],
+  "cap1-venture-x": ["#1c1c1e", "#46464a"], "chase-prime-visa": ["#1b2836", "#3a4f66"],
+};
+
+export const cards: Card[] = list.map((c) => ({ ...c, art: ART_BY_ID[c.id] ?? ART[c.issuer] ?? ["#333", "#666"] }));
+
+/** Cards most people carry, shown first in the picker. */
+export const POPULAR_CARD_IDS = [
+  "chase-freedom-unlimited", "citi-double-cash", "amex-blue-cash-everyday", "chase-sapphire-preferred",
+  "cap1-quicksilver", "discover-it", "amex-gold", "chase-prime-visa",
 ];

@@ -9,7 +9,7 @@ export const RAKUTEN_AS_OF = "Estimates, not yet verified";
 
 const r = (slug: string) => `https://www.rakuten.com/${slug}`;
 
-export const stores: Store[] = [
+const list: Store[] = [
   { id: "amazon", name: "Amazon", aliases: ["amazon", "amazon.com", "amazon.com - seller"], category: "amazon", rakutenPct: 0 },
   { id: "walmart", name: "Walmart", aliases: ["walmart", "walmart.com", "walmart - seller"], category: "walmart", rakutenPct: 0 },
   { id: "target", name: "Target", aliases: ["target", "target.com"], category: "target", rakutenPct: 1, rakutenUrl: r("target.com") },
@@ -45,6 +45,27 @@ export const stores: Store[] = [
   { id: "gamestop", name: "GameStop", aliases: ["gamestop", "gamestop.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("gamestop.com") },
   { id: "verizon", name: "Verizon", aliases: ["verizon", "verizon.com"], category: "online_retail", rakutenPct: 0 },
 ];
+
+/** Logo tile colours; letters stand in for logos until real ones are licensed. */
+const BRANDS: Record<string, [string, string, string]> = {
+  amazon: ["#131921", "#ff9900", "a"], walmart: ["#0071dc", "#ffc220", "W"], target: ["#cc0000", "#ffffff", "◎"],
+  bestbuy: ["#0046be", "#fff200", "BB"], costco: ["#e31837", "#ffffff", "C"], apple: ["#1d1d1f", "#ffffff", ""],
+  ebay: ["#ffffff", "#e53238", "e"], samsung: ["#1428a0", "#ffffff", "S"], dell: ["#007db8", "#ffffff", "D"],
+  hp: ["#0096d6", "#ffffff", "hp"], lenovo: ["#e2231a", "#ffffff", "L"], microsoft: ["#2f2f2f", "#ffffff", "M"],
+  newegg: ["#ff6600", "#ffffff", "n"], bhphoto: ["#222222", "#ffffff", "B&H"], macys: ["#e21a2c", "#ffffff", "★"],
+  nordstrom: ["#000000", "#ffffff", "N"], kohls: ["#6d0e3e", "#ffffff", "K"], nike: ["#111111", "#ffffff", "✓"],
+  adidas: ["#000000", "#ffffff", "a"], sephora: ["#000000", "#ffffff", "S"], ulta: ["#f26b3a", "#ffffff", "U"],
+  wayfair: ["#7f187f", "#ffffff", "W"], homedepot: ["#f96302", "#ffffff", "HD"], lowes: ["#004990", "#ffffff", "L"],
+  walgreens: ["#e31837", "#ffffff", "W"], cvs: ["#cc0000", "#ffffff", "CVS"], oldnavy: ["#003764", "#ffffff", "ON"],
+  gap: ["#002f6c", "#ffffff", "GAP"], staples: ["#cc0000", "#ffffff", "S"], officedepot: ["#d6001c", "#ffffff", "OD"],
+  dicks: ["#0b6e4f", "#ffffff", "D"], chewy: ["#1c49c2", "#ffffff", "c"], gamestop: ["#000000", "#ff0000", "G"],
+  verizon: ["#000000", "#ee0000", "V"],
+};
+
+export const stores: Store[] = list.map((st) => {
+  const b = BRANDS[st.id];
+  return b ? { ...st, brand: { bg: b[0], fg: b[1], mark: b[2] } } : st;
+});
 
 export function findStore(sourceName: string): Store | null {
   const s = sourceName.trim().toLowerCase();

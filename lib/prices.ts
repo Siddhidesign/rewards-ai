@@ -4,6 +4,7 @@ interface SerpShoppingResult {
   title?: string;
   source?: string;
   extracted_price?: number;
+  extracted_old_price?: number;
   product_link?: string;
   link?: string;
   thumbnail?: string;
@@ -36,6 +37,7 @@ export async function liveOffers(query: string, apiKey: string): Promise<Offer[]
       title: r.title ?? query,
       storeName: r.source,
       price: r.extracted_price,
+      listPrice: typeof r.extracted_old_price === "number" && r.extracted_old_price > r.extracted_price ? r.extracted_old_price : undefined,
       url: r.product_link ?? r.link ?? "",
       image: r.thumbnail,
     });
