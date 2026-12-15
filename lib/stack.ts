@@ -1,0 +1,56 @@
+import { cards as allCards } from "@/data/cards";
+import { findStore } from "@/data/stores";
+import type { Card, CardPick, Category, Offer, StackedOffer } from "@/lib/types";
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/** The percent a card earns in a category, with the condition that applies. */
+export function cardRate(card: Card, category: Category): { pct: number; note?: string } {
+  let best = { pct: card.base, note: undefined as string | undefined };
+  for (const r of card.rates) {
+    if (r.on.includes(category) && r.pct > best.pct) best = { pct: r.pct, note: r.note };
+  }
+  return best;
+}
+
+/** Best card for a purchase among the given cards (all cards if none given). */
+export function bestCard(price: number, category: Category, cardIds?: string[]): CardPick | null {
+  const pool = cardIds && cardIds.length ? allCards.filter((c) => cardIds.includes(c.id)) : allCards;
+  let pick: CardPick | null = null;
+  for (const card of pool) {
+    const { pct, note } = cardRate(card, category);
+    if (!pick || pct > pick.pct) pick = { card, pct, dollars: cents((price * pct) / 100), note };
+  }
+  return pick;
+}
+
+/**
+ * Stack store price, Rakuten cash back and card rewards into one real price.
+ * Rakuten and card rewards both apply to the item price (before tax and shipping).
+ * Stores we do not know are treated as general online retail with no Rakuten rate.
+ */
+export function stackOffer(offer: Offer, cardIds?: string[]): StackedOffer {
+  const store = findStore(offer.storeName);
+  const category: Category = store?.category ?? "online_retail";
+  const rakutenPct = store?.rakutenPct ?? 0;
+  const rakutenDollars = cents((offer.price * rakutenPct) / 100);
+  const card = bestCard(offer.price, category, cardIds);
+  const cardDollars = card?.dollars ?? 0;
+  const finalPrice = cents(offer.price - rakutenDollars - cardDollars);
+  return {
+    offer,
+    store,
+    rakuten: { pct: rakutenPct, dollars: rakutenDollars, url: store?.rakutenUrl },
+    card,
+    finalPrice,
+    totalSaved: cents(offer.price - finalPrice),
+  };
+}
+
+/** Stack every offer and sort by the real price, cheapest first. */
+export function rankOffers(offers: Offer[], cardIds?: string[]): StackedOffer[] {
+  return offers
+    .filter((o) => Number.isFinite(o.price) && o.price > 0)
+    .map((o) => stackOffer(o, cardIds))
+    .sort((a, b) => a.finalPrice - b.finalPrice);
+}

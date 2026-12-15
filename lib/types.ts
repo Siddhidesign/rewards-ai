@@ -1,0 +1,76 @@
+/** Where a purchase happens, as card issuers see it. */
+export type Category =
+  | "online_retail" // any US online store (most product purchases here)
+  | "amazon"
+  | "walmart"
+  | "target"
+  | "costco"
+  | "apple"
+  | "drugstore"
+  | "home_improvement"
+  | "supermarket";
+
+export interface CardRate {
+  /** Categories this rate applies to. */
+  on: Category[];
+  /** Percent back, e.g. 3 means 3% (points valued at 1 cent each). */
+  pct: number;
+  /** Short condition shown to the visitor, e.g. "up to $6,000 a year". */
+  note?: string;
+}
+
+export interface Card {
+  id: string;
+  name: string;
+  issuer: string;
+  /** Rate on everything not listed in rates. */
+  base: number;
+  rates: CardRate[];
+  /** "cash" or "points"; points are valued at 1 cent each. */
+  currency: "cash" | "points";
+  /** Shown under the card when it wins. */
+  caveat?: string;
+}
+
+export interface Store {
+  id: string;
+  name: string;
+  /** Names Google Shopping uses for this store (lowercase). */
+  aliases: string[];
+  category: Category;
+  /** Rakuten base cash back %, 0 if not on Rakuten. */
+  rakutenPct: number;
+  rakutenUrl?: string;
+}
+
+export interface Offer {
+  title: string;
+  storeName: string;
+  price: number;
+  url: string;
+  image?: string;
+}
+
+export interface CardPick {
+  card: Card;
+  pct: number;
+  dollars: number;
+  note?: string;
+}
+
+export interface StackedOffer {
+  offer: Offer;
+  store: Store | null;
+  rakuten: { pct: number; dollars: number; url?: string };
+  card: CardPick | null;
+  finalPrice: number;
+  totalSaved: number;
+}
+
+export interface SearchResponse {
+  query: string;
+  mode: "live" | "demo";
+  results: StackedOffer[];
+  dataAsOf: string;
+  message?: string;
+}
