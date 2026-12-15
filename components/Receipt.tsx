@@ -1,0 +1,169 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import type { Confidence, Explanation, Sources, StackedOffer } from "@/lib/types";
+import { Arrow, Check, ConfidenceChip, CountTo, Info, money, StoreLogo, timeAgo } from "./parts";
+
+interface Line {
+  id: string;
+  label: string;
+  pct?: string;
+  amt: number;
+  kind: "base" | "minus" | "sub";
+  conf?: Confidence;
+  source?: { name: string; when?: string; href?: string; hrefLabel?: string; note?: string };
+}
+
+/** The best result as a receipt that prints line by line, each line with its source. */
+export function Receipt(props: {
+  r: StackedOffer;
+  sources: Sources;
+  usingMyCards: boolean;
+  note: Explanation | null;
+  onDone: () => void;
+}) {
+  const { r, sources, usingMyCards, note, onDone } = props;
+  const [open, setOpen] = useState<string | null>(null);
+  const [done, setDone] = useState<boolean[]>([]);
+  const was = r.offer.listPrice;
+  const top = was ?? r.offer.price;
+  const kept = top - r.finalPrice;
+
+  const lines = useMemo<Line[]>(() => {
+    const priceSrc = { name: sources.prices.name, when: timeAgo(sources.prices.fetchedAt), href: r.offer.url, hrefLabel: `Open ${r.offer.storeName}` };
+    const l: Line[] = [];
+    if (was) {
+      l.push({ id: "reg", label: "Regular price", amt: was, kind: "base", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
+      l.push({ id: "sale", label: `${r.offer.storeName} sale`, pct: `${Math.round(((was - r.offer.price) / was) * 100)}%`, amt: was - r.offer.price, kind: "minus", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
+    }
+    l.push({ id: "pay", label: "You pay at checkout", amt: r.offer.price, kind: was ? "sub" : "base", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
+    l.push({
+      id: "rak", label: "Rakuten cash back", pct: `${r.rakuten.pct}%`, amt: r.rakuten.dollars, kind: "minus", conf: r.rakuten.status,
+      source: r.rakuten.status === "unknown"
+        ? { name: "This store is not in our Rakuten table", note: "We show 0% instead of guessing. Search Rakuten for this store to check.", href: "https://www.rakuten.com", hrefLabel: "Search Rakuten" }
+        : { name: sources.rakuten.name, when: sources.rakuten.asOf, href: r.rakuten.url, hrefLabel: "See live rate on Rakuten", note: "Rates change often, especially during sales." },
+    });
+    if (r.card)
+      l.push({
+        id: "card", label: r.card.card.name, pct: `${r.card.pct}%`, amt: r.card.dollars, kind: "minus", conf: sources.cards.status,
+        source: { name: sources.cards.name, when: sources.cards.asOf, note: [r.card.note && `Applies ${r.card.note}.`, r.card.card.currency === "points" ? "Points counted at 1 cent each." : ""].filter(Boolean).join(" ") || undefined },
+      });
+    return l;
+  }, [r, sources, was]);
+
+  const steps = useMemo(() => {
+    const s: { title: string; sub: string; href?: string; go?: string }[] = [];
+    if (r.rakuten.pct > 0) s.push({ title: "Open the store through Rakuten", sub: `${r.rakuten.pct}% back, ${money(r.rakuten.dollars)}`, href: r.rakuten.url, go: "Open" });
+    s.push({ title: `Buy at ${r.offer.storeName}`, sub: r.rakuten.pct > 0 ? "Check out in that same tab" : "The sale price is already on", href: r.offer.url, go: r.rakuten.pct > 0 ? undefined : "Go" });
+    if (r.card) s.push({ title: `Pay with ${r.card.card.name}`, sub: `${r.card.pct}% back, ${money(r.card.dollars)}` });
+    return s;
+  }, [r]);
+
+  useEffect(() => {
+    setDone(steps.map(() => false));
+    setOpen(null);
+  }, [steps]);
+
+  const count = done.filter(Boolean).length;
+  const complete = steps.length > 0 && count === steps.length;
+  function tick(i: number) {
+    const next = done.map((d, j) => (j === i ? !d : d));
+    setDone(next);
+    if (next.every(Boolean) && !complete) onDone();
+  }
+
+  return (
+    <article className="receipt-wrap">
+      <div className="receipt" key={r.offer.storeName + r.finalPrice}>
+        <header className="rc-head">
+          <StoreLogo store={r.store} name={r.offer.storeName} />
+          <div className="grow">
+            <div className="store-name">{r.offer.storeName}</div>
+            <div className="muted small">{r.offer.title}</div>
+          </div>
+          <span className="tag good">{usingMyCards ? "Best with your cards" : "Lowest real price"}</span>
+        </header>
+
+        <ul className="rc-lines">
+          {lines.map((l, i) => (
+            <li key={l.id} className={`rc-line ${l.kind}`} style={{ animationDelay: `${120 + i * 140}ms` }}>
+              <div className="rc-row">
+                <span className="rc-label">
+                  {l.label}
+                  {l.pct && <b> {l.pct}</b>}
+                </span>
+                <button
+                  className={`src-btn${open === l.id ? " on" : ""}`}
+                  aria-expanded={open === l.id}
+                  aria-label={`Where ${l.label} comes from`}
+                  onClick={() => setOpen(open === l.id ? null : l.id)}
+                >
+                  {l.conf && <ConfidenceChip c={l.conf} />}
+                  <Info />
+                </button>
+                <span className={`rc-amt${l.kind === "minus" ? (l.amt > 0 ? " save" : " none") : ""}`}>
+                  {l.kind === "minus" ? (l.amt > 0 ? `-${money(l.amt)}` : "$0.00") : money(l.amt)}
+                </span>
+              </div>
+              {open === l.id && l.source && (
+                <div className="src">
+                  <div><span className="muted">Source</span> {l.source.name}{l.source.when ? `, ${l.source.when}` : ""}</div>
+                  {l.source.note && <div className="muted">{l.source.note}</div>}
+                  {l.source.href && (
+                    <a href={l.source.href} target="_blank" rel="noopener noreferrer">{l.source.hrefLabel} <Arrow /></a>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        <div className="rc-total" style={{ animationDelay: `${160 + lines.length * 140}ms` }}>
+          <span>Your real price</span>
+          <span className="rc-final"><CountTo from={top} to={r.finalPrice} ms={1100} /></span>
+        </div>
+        <p className="rc-later muted small">{money(r.rakuten.dollars + (r.card?.dollars ?? 0))} of that comes back after you buy, from Rakuten and your card.</p>
+
+        {complete && (
+          <div className="stamp" role="status">
+            <span>You keep</span>
+            <b>{money(kept)}</b>
+          </div>
+        )}
+        <div className="zigzag" aria-hidden="true" />
+      </div>
+
+      <section className="steps">
+        <div className="steps-head">
+          <h3>{steps.length} steps to get this price</h3>
+          <span className="muted small">{count} of {steps.length}</span>
+        </div>
+        <div className="progress" aria-hidden="true"><span style={{ width: `${(count / steps.length) * 100}%` }} /></div>
+        <ol>
+          {steps.map((s, i) => (
+            <li key={s.title} className={done[i] ? "done" : ""}>
+              <button className="tick" aria-pressed={!!done[i]} aria-label={`Mark step ${i + 1} done`} onClick={() => tick(i)}>
+                {done[i] ? <Check /> : i + 1}
+              </button>
+              <div className="grow">
+                <div className="strong">{s.title}</div>
+                <div className="muted small">{s.sub}</div>
+              </div>
+              {s.href && s.go && (
+                <a className="btn small primary" href={s.href} target="_blank" rel="noopener noreferrer" onClick={() => !done[i] && tick(i)}>
+                  {s.go} <Arrow />
+                </a>
+              )}
+            </li>
+          ))}
+        </ol>
+        <div className="ai-note">
+          <span className={`ai-badge ${note?.source === "ai" ? "ai" : "plain"}`}>{note?.source === "ai" ? "AI" : "Plain"}</span>
+          <p>{note ? note.text : <span className="line-skel" />}</p>
+        </div>
+        {complete && <p className="peak-line">Nice. That is {Math.round((kept / top) * 100)}% under the {was ? "regular" : "store"} price.</p>}
+        {r.card?.card.caveat && <p className="muted small">{r.card.card.caveat}</p>}
+      </section>
+    </article>
+  );
+}

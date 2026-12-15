@@ -14,7 +14,7 @@ interface SerpShoppingResult {
  * Google Shopping offers through SerpApi. Responses are cached for 6 hours by
  * Next's data cache, so repeat searches do not use the free monthly quota.
  */
-export async function liveOffers(query: string, apiKey: string): Promise<Offer[]> {
+export async function liveOffers(query: string, apiKey: string): Promise<{ offers: Offer[]; fetchedAt: Date }> {
   const url = new URL("https://serpapi.com/search.json");
   url.searchParams.set("engine", "google_shopping");
   url.searchParams.set("q", query);
@@ -24,7 +24,13 @@ export async function liveOffers(query: string, apiKey: string): Promise<Offer[]
 
   const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 } });
   if (!res.ok) throw new Error(`Price lookup failed (${res.status})`);
-  const data = (await res.json()) as { shopping_results?: SerpShoppingResult[] };
+  const data = (await res.json()) as {
+    shopping_results?: SerpShoppingResult[];
+    search_metadata?: { created_at?: string };
+  };
+  // Cached answers keep their original time, so "fetched" is honest about age.
+  const created = data.search_metadata?.created_at ? new Date(data.search_metadata.created_at.replace(" UTC", "Z").replace(" ", "T")) : new Date();
+  const fetchedAt = Number.isNaN(created.getTime()) ? new Date() : created;
 
   const offers: Offer[] = [];
   const seen = new Set<string>();
@@ -43,5 +49,5 @@ export async function liveOffers(query: string, apiKey: string): Promise<Offer[]
     });
     if (offers.length >= 12) break;
   }
-  return offers;
+  return { offers, fetchedAt };
 }

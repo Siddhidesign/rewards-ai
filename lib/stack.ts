@@ -1,5 +1,5 @@
 import { cards as allCards } from "@/data/cards";
-import { findStore } from "@/data/stores";
+import { findStore, RAKUTEN_VERIFIED } from "@/data/stores";
 import type { Card, CardPick, Category, Offer, StackedOffer } from "@/lib/types";
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -40,7 +40,12 @@ export function stackOffer(offer: Offer, cardIds?: string[]): StackedOffer {
   return {
     offer,
     store,
-    rakuten: { pct: rakutenPct, dollars: rakutenDollars, url: store?.rakutenUrl },
+    rakuten: {
+      pct: rakutenPct,
+      dollars: rakutenDollars,
+      url: store?.rakutenUrl,
+      status: !store ? "unknown" : RAKUTEN_VERIFIED ? "verified" : "estimate",
+    },
     card,
     finalPrice,
     totalSaved: cents(offer.price - finalPrice),

@@ -57,6 +57,9 @@ export interface Offer {
   image?: string;
 }
 
+/** How sure we are about a number, shown next to it. */
+export type Confidence = "verified" | "estimate" | "unknown";
+
 export interface CardPick {
   card: Card;
   pct: number;
@@ -67,10 +70,17 @@ export interface CardPick {
 export interface StackedOffer {
   offer: Offer;
   store: Store | null;
-  rakuten: { pct: number; dollars: number; url?: string };
+  /** verified/estimate: from our Rakuten table; unknown: store not in it, so we show 0% and never guess. */
+  rakuten: { pct: number; dollars: number; url?: string; status: Confidence };
   card: CardPick | null;
   finalPrice: number;
   totalSaved: number;
+}
+
+export interface Sources {
+  prices: { name: string; live: boolean; fetchedAt: string };
+  rakuten: { name: string; asOf: string; status: Confidence };
+  cards: { name: string; asOf: string; status: Confidence; count: number };
 }
 
 export interface SearchResponse {
@@ -79,4 +89,18 @@ export interface SearchResponse {
   results: StackedOffer[];
   dataAsOf: string;
   message?: string;
+  sources: Sources;
+  /** When the query could mean several products, we ask instead of guessing. */
+  didYouMean?: string[];
+  /** Prices older than a few hours. */
+  stale?: boolean;
+  /** Stores checked, for the loading log and the checks panel. */
+  storesChecked: number;
+}
+
+export interface Explanation {
+  text: string;
+  source: "ai" | "template";
+  /** Guardrail result: how many $ and % figures were checked, and any the AI made up. */
+  check?: { checked: number; invented: string[]; reason?: string };
 }

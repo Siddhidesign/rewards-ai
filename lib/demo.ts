@@ -6,6 +6,23 @@ import type { Offer } from "@/lib/types";
  */
 const catalog: { keywords: string[]; offers: Offer[] }[] = [
   {
+    keywords: ["iphone 16 pro"],
+    offers: [
+      { title: "Apple iPhone 16 Pro 256GB", storeName: "Best Buy", price: 1099.99, url: "https://www.bestbuy.com" },
+      { title: "Apple iPhone 16 Pro 256GB", storeName: "Apple", price: 1099, url: "https://www.apple.com" },
+      { title: "Apple iPhone 16 Pro 256GB", storeName: "Target", price: 1099.99, url: "https://www.target.com" },
+      { title: "Apple iPhone 16 Pro 256GB", storeName: "Verizon", price: 1099.99, url: "https://www.verizon.com" },
+    ],
+  },
+  {
+    keywords: ["iphone 16"],
+    offers: [
+      { title: "Apple iPhone 16 128GB", storeName: "Best Buy", price: 799.99, url: "https://www.bestbuy.com" },
+      { title: "Apple iPhone 16 128GB", storeName: "Apple", price: 799, url: "https://www.apple.com" },
+      { title: "Apple iPhone 16 128GB", storeName: "Walmart", price: 779, listPrice: 799, url: "https://www.walmart.com" },
+    ],
+  },
+  {
     keywords: ["airpods", "airpods pro"],
     offers: [
       { title: "Apple AirPods Pro 2", storeName: "Best Buy", price: 199, listPrice: 249, url: "https://www.bestbuy.com" },
@@ -42,9 +59,23 @@ const catalog: { keywords: string[]; offers: Offer[] }[] = [
       { title: "MacBook Air 13-inch (M4)", storeName: "Apple", price: 999, url: "https://www.apple.com" },
     ],
   },
+  {
+    keywords: ["sony", "wh-1000xm5", "xm5", "headphones"],
+    offers: [
+      { title: "Sony WH-1000XM5", storeName: "Crutchfield", price: 309, listPrice: 399.99, url: "https://www.crutchfield.com" },
+      { title: "Sony WH-1000XM5", storeName: "Best Buy", price: 329.99, listPrice: 399.99, url: "https://www.bestbuy.com" },
+      { title: "Sony WH-1000XM5", storeName: "Amazon", price: 338, listPrice: 399.99, url: "https://www.amazon.com" },
+      { title: "Sony WH-1000XM5", storeName: "Target", price: 349.99, listPrice: 399.99, url: "https://www.target.com" },
+    ],
+  },
 ];
 
-export const DEMO_EXAMPLES = ["AirPods Pro", "Dyson V15", "Nike Pegasus", "MacBook Air"];
+export const DEMO_EXAMPLES = ["AirPods Pro", "Dyson V15", "iPhone", "MacBook Air"];
+
+/** A vague query ("iphone") gets a question back instead of a guess. */
+export function demoAmbiguity(query: string): string[] | undefined {
+  return query.trim().toLowerCase() === "iphone" ? ["iPhone 16 Pro 256GB", "iPhone 16 128GB"] : undefined;
+}
 
 export function demoOffers(query: string): Offer[] {
   const q = query.toLowerCase();

@@ -8,6 +8,8 @@ import type { Card } from "@/lib/types";
  * Rotating 5% categories are not counted; they show as a caveat.
  */
 export const CARDS_AS_OF = "Seed data, not yet verified";
+/** Flip to true once every card has been checked on the issuer's site. */
+export const CARDS_VERIFIED = false;
 
 const list: Card[] = [
   { id: "citi-double-cash", name: "Citi Double Cash", issuer: "Citi", base: 2, rates: [], currency: "cash" },

@@ -12,6 +12,11 @@ export function templateExplanation(s: StackedOffer): string {
 
 /** Every dollar or percent figure in the AI's text must come from our numbers. */
 export function usesOnlyKnownNumbers(text: string, s: StackedOffer): boolean {
+  return checkNumbers(text, s).invented.length === 0;
+}
+
+/** Lists the $ and % figures in the text and any that are not in our data. */
+export function checkNumbers(text: string, s: StackedOffer): { checked: number; invented: string[] } {
   const known = new Set<string>();
   const add = (n: number) => {
     known.add(n.toFixed(2));
@@ -21,8 +26,6 @@ export function usesOnlyKnownNumbers(text: string, s: StackedOffer): boolean {
   [s.offer.price, s.rakuten.pct, s.rakuten.dollars, s.finalPrice, s.totalSaved].forEach(add);
   if (s.card) [s.card.pct, s.card.dollars].forEach(add);
 
-  const found = text.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? [];
-  return found
-    .filter((f) => f.startsWith("$") || f.endsWith("%"))
-    .every((f) => known.has(f.replace(/[$%,]/g, "")));
+  const found = (text.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? []).filter((f) => f.startsWith("$") || f.endsWith("%"));
+  return { checked: found.length, invented: found.filter((f) => !known.has(f.replace(/[$%,]/g, ""))) };
 }

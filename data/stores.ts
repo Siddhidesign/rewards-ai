@@ -6,6 +6,8 @@ import type { Store } from "@/lib/types";
  * current base rate, and update RAKUTEN_AS_OF. Rates often go up during sales.
  */
 export const RAKUTEN_AS_OF = "Estimates, not yet verified";
+/** Flip to true once every rate above has been checked on rakuten.com. */
+export const RAKUTEN_VERIFIED = false;
 
 const r = (slug: string) => `https://www.rakuten.com/${slug}`;
 

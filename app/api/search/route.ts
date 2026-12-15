@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { CARDS_AS_OF } from "@/data/cards";
-import { RAKUTEN_AS_OF } from "@/data/stores";
-import { demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
+import { demoAmbiguity, demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
 import { liveOffers } from "@/lib/prices";
-import { rankOffers } from "@/lib/stack";
-import type { Offer, SearchResponse } from "@/lib/types";
+import { buildResponse } from "@/lib/respond";
+import type { Offer } from "@/lib/types";
 
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
@@ -13,29 +11,34 @@ export async function GET(req: Request) {
   if (!query) return NextResponse.json({ error: "Type a product to search." }, { status: 400 });
 
   const key = process.env.SERPAPI_KEY;
-  const mode: SearchResponse["mode"] = key ? "live" : "demo";
-  let message: string | undefined;
-
   let offers: Offer[];
+  let fetchedAt = new Date();
   try {
-    offers = key ? await liveOffers(query, key) : demoOffers(query);
+    if (key) {
+      const live = await liveOffers(query, key);
+      offers = live.offers;
+      fetchedAt = live.fetchedAt;
+    } else {
+      offers = demoOffers(query);
+    }
   } catch {
-    return NextResponse.json({ error: "We could not reach the price source. Try again in a minute." }, { status: 502 });
+    return NextResponse.json(
+      { error: "The price source did not answer, so we have no prices to show. Nothing was guessed.", code: "prices_down" },
+      { status: 502 },
+    );
   }
 
-  if (!offers.length) {
-    message =
-      mode === "demo"
-        ? `Demo mode has sample prices for: ${DEMO_EXAMPLES.join(", ")}.`
-        : "No store prices found. Try the product's full name.";
-  }
-
-  const body: SearchResponse = {
+  const body = buildResponse({
     query,
-    mode,
-    results: rankOffers(offers, cardIds),
-    dataAsOf: `Cards: ${CARDS_AS_OF}. Rakuten: ${RAKUTEN_AS_OF}.`,
-    message,
-  };
+    offers,
+    cardIds,
+    mode: key ? "live" : "demo",
+    fetchedAt,
+    priceSourceName: key ? "Google Shopping (via SerpApi)" : "Sample prices",
+    didYouMean: key ? undefined : demoAmbiguity(query),
+    message: offers.length || demoAmbiguity(query) ? undefined : key
+      ? "No store sells this under that name. Try the full product name or paste a product link."
+      : `The demo has sample prices for ${DEMO_EXAMPLES.join(", ")}.`,
+  });
   return NextResponse.json(body);
 }

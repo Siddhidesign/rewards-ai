@@ -1,29 +1,86 @@
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import RewardsApp, { type Api } from "@/components/RewardsApp";
-import { cards, CARDS_AS_OF, POPULAR_CARD_IDS } from "@/data/cards";
-import { RAKUTEN_AS_OF } from "@/data/stores";
-import { demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
+import { cards, POPULAR_CARD_IDS } from "@/data/cards";
+import { demoAmbiguity, demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
 import { templateExplanation } from "@/lib/explain";
-import { rankOffers } from "@/lib/stack";
+import { buildResponse } from "@/lib/respond";
 
-/** Static preview: same UI and math as the site, sample prices only, no server. */
+/**
+ * Static preview: same UI and math as the site, sample prices only, no server.
+ * A preview-only switcher forces each state (loading, failures, guardrails) so they can be reviewed.
+ */
+type Scenario = "normal" | "slow" | "down" | "stale" | "ai-bad";
+let scenario: Scenario = "normal";
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
 const api: Api = {
   async search(q, cardIds) {
-    await new Promise((r) => setTimeout(r, 450));
-    const offers = demoOffers(q);
-    return {
+    await wait(scenario === "slow" ? 60000 : 450);
+    if (scenario === "down") throw new Error("The price source did not answer, so we have no prices to show. Nothing was guessed.");
+    const fetchedAt = new Date(Date.now() - (scenario === "stale" ? 7 * 3600e3 : 4 * 60e3));
+    return buildResponse({
       query: q,
+      offers: demoOffers(q),
+      cardIds,
       mode: "demo",
-      results: rankOffers(offers, cardIds),
-      dataAsOf: `Cards: ${CARDS_AS_OF}. Rakuten: ${RAKUTEN_AS_OF}.`,
-      message: offers.length ? undefined : `The preview has sample prices for: ${DEMO_EXAMPLES.join(", ")}.`,
-    };
+      fetchedAt,
+      priceSourceName: "Sample prices (Google Shopping on the live site)",
+      didYouMean: demoAmbiguity(q),
+      message: demoOffers(q).length ? undefined : `This preview has sample prices for: ${[...DEMO_EXAMPLES, "Sony WH-1000XM5"].join(", ")}. The live site searches any product.`,
+    });
   },
   async explain(s) {
-    return { text: templateExplanation(s), source: "template" };
+    await wait(900);
+    if (scenario === "ai-bad")
+      return { text: templateExplanation(s), source: "template", check: { checked: 3, invented: ["$180.00"], reason: "The AI used a number that is not in our data" } };
+    return { text: templateExplanation(s), source: "ai", check: { checked: 3, invented: [] } };
   },
 };
 
+const STATES: { id: string; label: string; q: string; sc: Scenario }[] = [
+  { id: "a", label: "Normal", q: "AirPods Pro", sc: "normal" },
+  { id: "b", label: "Loading", q: "Dyson V15", sc: "slow" },
+  { id: "c", label: "Unclear product", q: "iPhone", sc: "normal" },
+  { id: "d", label: "Nothing found", q: "Purple llama lamp", sc: "normal" },
+  { id: "e", label: "Price source down", q: "MacBook Air", sc: "down" },
+  { id: "f", label: "Old prices", q: "Dyson V15", sc: "stale" },
+  { id: "g", label: "AI note rejected", q: "MacBook Air", sc: "ai-bad" },
+  { id: "h", label: "Store not in data", q: "Sony WH-1000XM5", sc: "normal" },
+];
+
+function Switcher() {
+  const [on, setOn] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`pv${open ? "" : " shut"}`}>
+      <button className="pv-head" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <b>Preview only</b> <span>See every state</span>
+      </button>
+      {open && (
+        <div className="pv-list">
+          {STATES.map((s) => (
+            <button
+              key={s.id}
+              className={on === s.id ? "on" : ""}
+              onClick={() => {
+                setOn(s.id);
+                scenario = s.sc;
+                window.dispatchEvent(new CustomEvent("rewards:search", { detail: s.q }));
+              }}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
-  <RewardsApp api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} />,
+  <>
+    <RewardsApp api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} />
+    <Switcher />
+  </>,
 );
