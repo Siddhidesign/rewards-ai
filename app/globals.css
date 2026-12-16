@@ -1,29 +1,29 @@
-/* Rewards tool (/app). Broadside skin to match the home page: buff stock, ink, one vermilion, square corners. */
+/* Rewards tool (/app). Skinned to match the home page: white, black rules, one red, square corners, DM Sans with IBM Plex Mono figures. */
 :root {
   color-scheme: light;
-  --bg: oklch(92% 0.028 88);
-  --surface: oklch(95.5% 0.018 88);
-  --ink: oklch(18% 0.01 50);
-  --muted: oklch(43% 0.02 62);
-  --line: oklch(75% 0.028 82);
-  --chip: oklch(88.5% 0.032 88);
-  --brand: oklch(18% 0.01 50);
-  --brand-ink: oklch(95.5% 0.018 88);
-  --good: oklch(53% 0.19 33);
-  --good-soft: oklch(88.5% 0.032 88);
-  --warn: oklch(30% 0.012 50);
-  --warn-soft: oklch(85% 0.036 86);
-  --accent: oklch(53% 0.19 33);
-  --accent-2: oklch(53% 0.19 33);
-  --forest: oklch(18% 0.01 50);
-  --serif: "Bevan", Georgia, serif;
-  --sale: oklch(18% 0.01 50);
-  --rak: oklch(43% 0.02 62);
-  --card: oklch(62% 0.03 70);
-  --final: oklch(85% 0.036 86);
+  --bg: oklch(98.6% 0.003 85);
+  --surface: oklch(100% 0 0);
+  --ink: oklch(16% 0.005 60);
+  --muted: oklch(45% 0.01 60);
+  --line: oklch(16% 0.005 60);
+  --chip: oklch(95% 0.004 85);
+  --brand: oklch(16% 0.005 60);
+  --brand-ink: oklch(99% 0.002 85);
+  --good: oklch(52% 0.2 27);
+  --good-soft: oklch(95% 0.03 20);
+  --warn: oklch(30% 0.01 60);
+  --warn-soft: oklch(94% 0.005 85);
+  --accent: oklch(52% 0.2 27);
+  --accent-2: oklch(52% 0.2 27);
+  --forest: oklch(16% 0.005 60);
+  --serif: "DM Sans", sans-serif;
+  --sale: oklch(16% 0.005 60);
+  --rak: oklch(45% 0.01 60);
+  --card: oklch(65% 0.01 60);
+  --final: oklch(90% 0.004 85);
   --r: 0px;
-  --mono: "Archivo Narrow", "Arial Narrow", sans-serif;
-  --paper: oklch(95.5% 0.018 88);
+  --mono: "IBM Plex Mono", ui-monospace, monospace;
+  --paper: oklch(100% 0 0);
   --dur-fast: 175ms;
   --dur-medium: 410ms;
   --dur-slow: 975ms;
@@ -38,17 +38,17 @@
 html { scroll-padding-top: 72px; }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
-  font: 17px/1.5 "Archivo Narrow", "Arial Narrow", sans-serif;
+  font: 16px/1.55 "DM Sans", ui-sans-serif, sans-serif;
   -webkit-font-smoothing: antialiased; overflow-x: clip;
 }
 a { color: inherit; }
-h1, h2, h3 { font-family: "Bevan", Georgia, serif; font-weight: 400; text-transform: uppercase; letter-spacing: 0; margin: 0; }
-h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.02; font-weight: 400; }
+h1, h2, h3 { font-family: "DM Sans", sans-serif; font-weight: 600; letter-spacing: -0.03em; margin: 0; }
+h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.02; font-weight: 600; }
 .app-h1 { font-size: clamp(32px, 4vw, 44px); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .eyebrow { display: inline-block; font: 600 12px var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
-h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.1; font-weight: 400; }
-h3 { font-size: 17px; font-weight: 400; }
+h2 { font-size: clamp(22px, 2.6vw, 28px); line-height: 1.1; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--card); outline-offset: 2px; border-radius: 0; }
 

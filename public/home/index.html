@@ -4,173 +4,178 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rewards: the real price before you buy</title>
-<meta name="description" content="Search any product. See the store's sale, Rakuten cash back and your best credit card stacked into one real price. Free, no sign-up, no card numbers.">
+<meta name="description" content="Search any product. See the store's sale, Rakuten cash back and your best credit card stacked into one real price. Free, no sign-up, no card details.">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Six+Caps&family=Bevan&family=Archivo+Narrow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="/home/home.css">
-<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="nav">
   <div class="container nav__row">
-    <a class="wordmark" href="/" aria-label="Rewards home">Rewards</a>
-    <a class="nav__link" href="/app">Find a price</a>
+    <a class="logo" href="/" aria-label="Rewards home"><svg class="logo__mark" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 11 11 3h6v6l-8 8z"/></svg>Rewards</a>
+    <nav aria-label="Main">
+      <ul class="nav__links">
+        <li><a href="#steps">How it works</a></li>
+        <li><a href="#faq">Questions</a></li>
+        <li><a class="btn btn--small" href="/app">Find a price</a></li>
+      </ul>
+    </nav>
   </div>
 </header>
 
 <main id="main">
 
   <section class="hero" aria-labelledby="hero-head">
-    <div class="container hero__grid">
-      <div class="hero__text">
-        <h1 id="hero-head" class="display fit-box">
-          <span class="fit" style="--k: 30.4">Stop paying the</span>
-          <span class="fit" style="--k: 34.15">sticker price.</span>
-        </h1>
-        <p class="lead">Every sale, cash back rate and card reward, stacked into one price.</p>
-        <form class="search" action="/app" method="get" role="search">
-          <label for="q">What are you buying?</label>
-          <div class="search__row">
-            <input id="q" name="q" type="search" autocomplete="off" placeholder="AirPods Pro, a Dyson, a MacBook" required>
-            <button class="btn" type="submit">Find the real price</button>
-          </div>
-          <p class="search__help">Free, with no sign-up and no card numbers.</p>
-        </form>
-      </div>
-
-      <figure class="tag frame grained" aria-labelledby="tag-cap">
-        <figcaption id="tag-cap" class="tag__cap">Sample result: AirPods Pro 2 at Best Buy, with two cards picked</figcaption>
-        <p class="tag__was"><span class="tag__label">Sticker price</span><s class="num">$249.00</s></p>
-        <dl class="tag__rows">
-          <div><dt>Best Buy sale, 20% off</dt><dd class="num">&minus;$50.00</dd></div>
-          <div><dt>Rakuten cash back, 1%</dt><dd class="num">&minus;$1.99</dd></div>
-          <div><dt>Blue Cash Everyday, 3% back</dt><dd class="num">&minus;$5.97</dd></div>
-        </dl>
-        <p class="tag__now"><span class="tag__label">What you really pay</span><span class="tag__fig fit-box"><b class="fit num" style="--k: 72.8">$191.04</b></span></p>
-      </figure>
-    </div>
-  </section>
-
-  <section class="showcase" aria-labelledby="src-head">
     <div class="container">
-      <div class="head-split">
-        <h2 id="src-head">Every line shows its source</h2>
-        <p class="lead">Each price and rate says where it came from, and whether it is checked or an estimate.</p>
+      <div class="hero__box">
+        <div class="hero__text">
+          <h1 id="hero-head">Stop paying the sticker price.</h1>
+          <p class="lead">Search any product. See the real price after the sale, cash back and your card.</p>
+          <form class="search" action="/app" method="get" role="search">
+            <label class="visually-hidden" for="q">Product name or link</label>
+            <input id="q" name="q" type="search" autocomplete="off" placeholder="AirPods Pro, a kettle, a link" required>
+            <button class="btn" type="submit">Find my price</button>
+          </form>
+        </div>
+        <div class="hero__pair">
+          <figure class="still" data-slot="headphones"><img src="/home/img/headphones.jpg" width="478" height="826" alt="Over-ear headphones hanging on a pale wall"></figure>
+          <figure class="still" data-slot="laptop"><img src="/home/img/laptop.jpg" width="476" height="826" alt="A closed silver laptop leaning against a wall"></figure>
+        </div>
+        <figure class="hero__tall still" data-slot="airpods">
+          <img src="/home/img/airpods-corner.jpg" width="918" height="1180" alt="An open case of wireless earbuds on a ledge in the corner of a room" fetchpriority="high">
+          <figcaption class="pricetag" data-keep>
+            <span class="pricetag__item">AirPods Pro 2, sample prices</span>
+            <span class="pricetag__nums"><s class="pricetag__was">$249.00</s> <b class="pricetag__now">$191.04</b></span>
+          </figcaption>
+        </figure>
       </div>
-      <figure class="shot frame frame--photo" data-slot="result" data-kind="product" data-alt="The Rewards results page for AirPods Pro 2">
-        <img src="/home/img/result.jpg" width="2400" height="1500" alt="The Rewards results page for AirPods Pro 2: a receipt from the regular price down to $191.04, beside a list of how the answer was checked and the two cards in use" loading="lazy">
-      </figure>
     </div>
   </section>
 
-  <section class="limits" aria-labelledby="lim-head">
-    <div class="container limits__grid" data-switch>
-      <div class="limits__side">
-        <h2 id="lim-head">It says what it doesn&rsquo;t know</h2>
-        <div class="tabs" role="tablist" aria-label="Screens from the price finder">
-          <button role="tab" id="t-cards" aria-controls="p-cards" aria-selected="true">Your cards</button>
-          <button role="tab" id="t-none" aria-controls="p-none" aria-selected="false" tabindex="-1">Nothing found</button>
-          <button role="tab" id="t-checks" aria-controls="p-checks" aria-selected="false" tabindex="-1">The checks</button>
+  <section class="steps" id="steps" aria-labelledby="steps-head">
+    <div class="container">
+      <h2 id="steps-head" class="center">Three steps to one price</h2>
+      <div class="steps__grid">
+        <figure class="steps__img" data-slot="collage"><img src="/home/img/collage.jpg" width="850" height="998" alt="A spread of a phone, a mug, card samples, a box and a roll of receipt paper" loading="lazy"></figure>
+        <ol class="steps__list">
+          <li><h3>Search or paste</h3><p>Type a product or drop in a link. No sign-up, no account, no card details.</p></li>
+          <li><h3>We add it up</h3><p>Store sales, Rakuten cash back and card rewards, all counted. Every line says if it is checked or an estimate.</p></li>
+          <li><h3>See the real price</h3><p>One receipt: the sticker price, minus the sale, the cash back and your card&rsquo;s reward.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="real" aria-labelledby="real-head">
+    <div class="container">
+      <div class="box">
+        <div class="box__text">
+          <h2 id="real-head">See the real price</h2>
+          <p class="lead">Every line labeled, with where it came from. The final price is the one you pay.</p>
+        </div>
+        <figure class="box__media">
+          <img class="shot" src="/home/img/receipt.jpg" width="1325" height="966" alt="The Rewards receipt for AirPods Pro 2 at Best Buy: regular price $249.00, sale, Rakuten cash back and a Blue Cash Everyday reward, real price $191.04" loading="lazy">
+          <figcaption class="caption"><span>AirPods Pro 2 at Best Buy</span><span>Sample prices</span></figcaption>
+        </figure>
+      </div>
+      <ul class="ticker" aria-label="What it costs you">
+        <li>Free to use</li><li>No sign-up needed</li><li>Every line labeled</li><li>Saved in your browser</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="pick" aria-labelledby="pick-head">
+    <div class="container">
+      <h2 id="pick-head" class="center">Pick a product, any product</h2>
+      <p class="lead center">Four things shoppers search most. Tap one to see its real price.</p>
+      <ul class="tiles">
+        <li><a href="/app?q=AirPods%20Pro"><figure class="still" data-slot="earbuds"><img src="/home/img/earbuds.jpg" width="438" height="488" alt="Green wireless earbuds in an open case" loading="lazy"></figure><span class="caption"><span>Wireless earbuds</span><span class="caption__go">See price</span></span></a></li>
+        <li><a href="/app?q=MacBook%20Air"><figure class="still" data-slot="laptop-open"><img src="/home/img/laptop-open.jpg" width="436" height="488" alt="An open laptop on a wooden desk" loading="lazy"></figure><span class="caption"><span>Laptop</span><span class="caption__go">See price</span></span></a></li>
+        <li><a href="/app?q=electric%20kettle"><figure class="still" data-slot="kettle"><img src="/home/img/kettle.jpg" width="438" height="488" alt="A cream electric kettle on a wooden counter" loading="lazy"></figure><span class="caption"><span>Electric kettle</span><span class="caption__go">See price</span></span></a></li>
+        <li><a href="/app?q=sneakers"><figure class="still" data-slot="sneakers"><img src="/home/img/sneakers.jpg" width="436" height="488" alt="A white leather sneaker on a concrete floor" loading="lazy"></figure><span class="caption"><span>Sneakers</span><span class="caption__go">See price</span></span></a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="versus" aria-labelledby="vs-head">
+    <div class="container">
+      <h2 id="vs-head" class="center">Rewards versus the rest</h2>
+      <p class="lead center">Stores, cash back sites and card apps each show one slice. We add the slices.</p>
+      <div class="versus__grid">
+        <figure class="versus__shot"><img class="shot" src="/home/img/phone.jpg" width="780" height="1688" alt="The price finder on a phone, showing the AirPods Pro 2 result" loading="lazy"></figure>
+        <div>
+          <p class="versus__intro">Real price = sticker price, minus the store&rsquo;s discount, minus cash back, minus card rewards.</p>
+          <table class="compare">
+            <caption class="visually-hidden">What each kind of site shows you</caption>
+            <tbody>
+              <tr><th scope="row">Store sites</th><td>Their own sale price. No cash back, no card math.</td><td>Partial</td></tr>
+              <tr><th scope="row">Cash back portals</th><td>A cash back rate for one store. They ignore the card you pay with.</td><td>Partial</td></tr>
+              <tr><th scope="row">Card apps</th><td>Your card&rsquo;s reward only. They don&rsquo;t know the store&rsquo;s sale.</td><td>Partial</td></tr>
+              <tr class="compare__us"><th scope="row">Rewards</th><td>All three added into one real price, before you buy.</td><td>All of it</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="limits__panels">
-        <section role="tabpanel" id="p-cards" aria-labelledby="t-cards" class="panel">
-          <figure class="panel__shot frame frame--photo" data-slot="cards" data-kind="product">
-            <img src="/home/img/cards.jpg" width="974" height="1098" alt="The card picker with Citi Double Cash and Blue Cash Everyday ticked" loading="lazy">
-          </figure>
-          <p class="panel__line">Pick from 23 cards by name. They stay in this browser.</p>
-        </section>
-        <section role="tabpanel" id="p-none" aria-labelledby="t-none" class="panel">
-          <figure class="panel__shot frame frame--photo" data-slot="nothing-found" data-kind="product">
-            <img src="/home/img/nothing-found.jpg" width="1480" height="460" alt="A search for a purple llama lamp: no stores found, with searches it can answer offered instead" loading="lazy">
-          </figure>
-          <p class="panel__line">No price, no guess. It offers a search it can answer.</p>
-        </section>
-        <section role="tabpanel" id="p-checks" aria-labelledby="t-checks" class="panel">
-          <figure class="panel__shot frame frame--photo" data-slot="checks" data-kind="product">
-            <img src="/home/img/checks.jpg" width="974" height="816" alt="How this answer was checked: prices from 5 stores, Rakuten rates as estimates, 23 cards compared, math done in code" loading="lazy">
-          </figure>
-          <p class="panel__line">Each answer lists what was verified, what is estimated and what was left out.</p>
-        </section>
-      </div>
     </div>
   </section>
 
-  <section class="asks" aria-labelledby="asks-head">
-    <div class="container asks__grid">
-      <h2 id="asks-head">What it asks of you</h2>
-      <dl class="particulars">
-        <div><dt>Account</dt><dd>None. Open the page and search.</dd></div>
-        <div><dt>Card numbers</dt><dd>Never. You pick cards by name.</dd></div>
-        <div><dt>Your cards</dt><dd>Kept in your browser, not on a server.</dd></div>
-        <div><dt>Prices</dt><dd>Google Shopping, with the time they were read.</dd></div>
-        <div><dt>Cash back</dt><dd>Rakuten rates from a table we keep, each marked checked or estimate.</dd></div>
-        <div><dt>Cost</dt><dd>Free.</dd></div>
-      </dl>
-    </div>
-  </section>
-
-  <section class="band grained" id="checked" aria-labelledby="ai-head">
+  <section class="faq" id="faq" aria-labelledby="faq-head">
     <div class="container">
-      <h2 id="ai-head" class="display band__head fit-box"><span class="fit" style="--k: 16.1">The AI never writes a number.</span></h2>
-      <p class="band__small">Code does the math from the data. The AI writes only the plain note beside it, and a check throws that note out if it holds a number the data doesn&rsquo;t.</p>
+      <div class="box">
+        <div class="box__text">
+          <h2 id="faq-head">Questions, answered straight</h2>
+          <p class="lead">Short answers on data, accuracy and privacy.</p>
+        </div>
+        <dl class="qa">
+          <div><dt>Where do the prices come from?</dt><dd>Every price and rate comes from a public source shown on its line. Each is labeled Verified, Estimate or Not in our data, with an as-of date.</dd></div>
+          <div><dt>Does the AI make up numbers?</dt><dd>No. The AI never writes a number. It only cleans up your search and explains why a card wins. The math comes from sources.</dd></div>
+          <div><dt>How accurate is the real price?</dt><dd>Real price = sticker price, minus store discount, minus cash back, minus card rewards. Example: AirPods $249 sticker, real price $191.04.</dd></div>
+          <div><dt>What do you store about me?</dt><dd>Nothing on our servers. Cards you own are saved only in your browser. No sign-up, no account, no card details.</dd></div>
+          <div><dt>What is Rewards not?</dt><dd>A pre-purchase guide only. We don&rsquo;t track purchases or promise payouts. When data is missing, we say so.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
   <section class="close" aria-labelledby="close-head">
-    <div class="container close__grid">
-      <div class="close__text">
-        <h2 id="close-head">What are you buying next?</h2>
-        <form class="search" action="/app" method="get" role="search">
-          <label for="q2">Product name or link</label>
-          <div class="search__row">
-            <input id="q2" name="q" type="search" autocomplete="off" required>
-            <button class="btn btn--frame" type="submit">Find the real price</button>
-          </div>
-        </form>
+    <div class="container">
+      <div class="box">
+        <div class="box__text">
+          <h2 id="close-head">Find your real price</h2>
+          <p class="lead">Search any product. No sign-up. No card details.</p>
+          <form class="search" action="/app" method="get" role="search">
+            <label class="visually-hidden" for="q2">Product name or link</label>
+            <input id="q2" name="q" type="search" autocomplete="off" placeholder="What are you buying?" required>
+            <button class="btn btn--quiet" type="submit">Find my price</button>
+          </form>
+        </div>
+        <figure class="box__media box__media--tint">
+          <img class="shot shot--narrow" src="/home/img/cards.jpg" width="974" height="1104" alt="The card picker, with Citi Double Cash and Blue Cash Everyday ticked" loading="lazy">
+          <figcaption class="caption"><span>Pick your cards by name</span><span>Kept in this browser</span></figcaption>
+        </figure>
       </div>
-      <figure class="phone frame frame--photo" data-slot="phone" data-kind="product">
-        <img src="/home/img/phone.jpg" width="780" height="1688" alt="The price finder on a phone, showing the AirPods Pro 2 result" loading="lazy">
-      </figure>
     </div>
   </section>
 
 </main>
 
 <footer class="foot">
-  <div class="container">
-    <p class="foot__line">A guide for before you buy.</p>
-    <ul class="foot__links">
-      <li><a href="/app">Find a price</a></li>
-      <li><a href="#checked">How answers are checked</a></li>
-    </ul>
-    <p class="foot__legal">Prices, cash back and card rates change. Confirm with the store, Rakuten and your card issuer before you buy. Not financial advice. Designed and built by Siddhi.</p>
+  <div class="container foot__grid">
+    <p class="foot__name">Rewards</p>
+    <div>
+      <p class="foot__head">Menu</p>
+      <ul class="foot__links">
+        <li><a href="/app">Find a price</a></li>
+        <li><a href="#steps">How it works</a></li>
+        <li><a href="#faq">Questions</a></li>
+      </ul>
+    </div>
+    <p class="foot__legal">Prices, cash back and card rates change. Confirm with the store, Rakuten and your card issuer before you buy. Not financial advice.<br>Designed and built by Siddhi. &copy; 2026 Rewards.</p>
   </div>
 </footer>
-
-<script>
-/* Tabs: arrow keys move, one panel shows. Without script every panel shows in order. */
-document.querySelectorAll('[data-switch]').forEach((root) => {
-  const tabs = [...root.querySelectorAll('[role="tab"]')];
-  const show = (tab) => tabs.forEach((t) => {
-    const on = t === tab;
-    t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1;
-    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-  });
-  tabs.forEach((t, i) => {
-    t.addEventListener('click', () => show(t));
-    t.addEventListener('keydown', (e) => {
-      const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-      if (!d) return; e.preventDefault();
-      const n = tabs[(i + d + tabs.length) % tabs.length]; show(n); n.focus();
-    });
-  });
-  show(tabs[0]);
-});
-</script>
 </body>
 </html>
