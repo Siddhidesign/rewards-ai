@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import RewardsApp, { type Api } from "@/components/RewardsApp";
+import Marketing from "@/components/Marketing";
 import { cards, POPULAR_CARD_IDS } from "@/data/cards";
 import { demoAmbiguity, demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
 import { templateExplanation } from "@/lib/explain";
@@ -78,9 +79,22 @@ function Switcher() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(
-  <>
-    <RewardsApp api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} />
-    <Switcher />
-  </>,
-);
+/* The live site has two pages, / and /app. The preview swaps between them in place. */
+function Site() {
+  const [view, setView] = useState<{ page: "home" | "app"; q?: string; n: number }>({ page: "home", n: 0 });
+  const goto = (page: "home" | "app", q?: string) => {
+    scenario = "normal";
+    setView((v) => ({ page, q, n: v.n + 1 }));
+    window.scrollTo(0, 0);
+  };
+  return view.page === "home" ? (
+    <Marketing onStart={(q) => goto("app", q || undefined)} />
+  ) : (
+    <>
+      <RewardsApp key={view.n} api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} initialQuery={view.q} onHome={() => goto("home")} />
+      <Switcher />
+    </>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(<Site />);

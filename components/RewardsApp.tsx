@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { Card, Explanation, SearchResponse, StackedOffer } from "@/lib/types";
 import { ChecksPanel, WorkingLog } from "./Checks";
-import { HowItChecks, PriceTag, WhenItFails } from "./Landing";
 import { Receipt } from "./Receipt";
 import { CardArt, Check, Logo, money, SearchIcon, StoreLogo, timeAgo } from "./parts";
 
@@ -17,6 +16,10 @@ interface Props {
   cards: Card[];
   popularCardIds: string[];
   examples: string[];
+  /** Runs this search on first load, e.g. from the marketing page. */
+  initialQuery?: string;
+  /** Where the logo goes: the marketing page. */
+  onHome?: () => void;
 }
 
 const CARDS_KEY = "rewards.myCards";
@@ -43,7 +46,7 @@ function save(key: string, v: unknown) {
   } catch {}
 }
 
-export default function RewardsApp({ api, cards, popularCardIds, examples }: Props) {
+export default function RewardsApp({ api, cards, popularCardIds, examples, initialQuery, onHome }: Props) {
   const [query, setQuery] = useState("");
   const [myCards, setMyCards] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>({ found: 0, smartBuys: 0, queries: [] });
@@ -60,7 +63,9 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
     const saved = load<unknown>(CARDS_KEY, []);
     if (Array.isArray(saved)) setMyCards(saved.filter((x): x is string => typeof x === "string"));
     setTally(load<Tally>(TALLY_KEY, { found: 0, smartBuys: 0, queries: [] }));
-  }, []);
+    const q = initialQuery ?? new URLSearchParams(window.location.search).get("q");
+    if (q) void search(q, Array.isArray(saved) ? (saved as string[]) : []);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   function updateTally(next: Tally) {
     setTally(next);
@@ -131,13 +136,13 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
   return (
     <>
       <header className="nav band">
-        <a href="#" className="brand" aria-label="Rewards home" onClick={(e) => { e.preventDefault(); home(); }}>
+        <a href="/" className="brand" aria-label="Rewards home" onClick={(e) => { if (onHome) { e.preventDefault(); onHome(); } }}>
           <Logo />
           Rewards
         </a>
         <div className="nav-right">
           <SavingsPill tally={tally} />
-          <a href="#how" className="nav-link">How it checks</a>
+          <a href="/#trust" className="nav-link" onClick={(e) => { if (onHome) { e.preventDefault(); onHome(); } }}>How it works</a>
         </div>
       </header>
 
@@ -145,10 +150,8 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
         <div className="hero-inner">
           {!inResults && (
             <>
-              <h1>The price tag is <em>not</em> the price.</h1>
-              <p className="lede">
-                Search a product. We stack the store sale, Rakuten cash back and the card that earns the most into what you really pay, and show where every number comes from.
-              </p>
+              <h1 className="app-h1">What are you buying?</h1>
+              <p className="lede">Type a product or paste a link. You will get the real price after the store sale, Rakuten cash back and your best card.</p>
             </>
           )}
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); void search(query); }}>
@@ -180,7 +183,6 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
             </ul>
           )}
         </div>
-        {!inResults && <PriceTag />}
       </section>
 
       <div ref={resultsRef} className="results-anchor" />
@@ -257,8 +259,6 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
         </section>
       )}
 
-      <HowItChecks />
-      <WhenItFails />
 
       <footer className="band footer">
         <div className="brand small"><Logo /> Rewards</div>
@@ -285,7 +285,7 @@ function StateCard(props: { tone: "bad" | "ask" | "empty"; title: string; body: 
   );
 }
 
-function Others({ best, others }: { best: StackedOffer; others: StackedOffer[] }) {
+export function Others({ best, others }: { best: StackedOffer; others: StackedOffer[] }) {
   return (
     <section className="panel">
       <h3>Other stores</h3>
