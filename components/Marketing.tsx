@@ -12,6 +12,7 @@ import { ChecksPanel } from "./Checks";
 import { Receipt } from "./Receipt";
 import { Others } from "./RewardsApp";
 import { PriceDrop, TryTheMath } from "./Story";
+import { Suggestions, WorkTrail } from "./Hero";
 import { CardArt, Check, Cross, Logo, money, SearchIcon, StoreLogo } from "./parts";
 
 /* The sample shopper has two common cards, so all three savings show up. */
@@ -71,6 +72,12 @@ function useReveal() {
   }, []);
 }
 
+const CMP: { group: string; rows: [string, number, number, number][] }[] = [
+  { group: "The price", rows: [["Sale price", 1, 0, 0], ["Compared across stores", 0, 0, 0]] },
+  { group: "The savings", rows: [["Cash back rate", 0, 1, 0], ["Which card earns the most", 0, 0, 1], ["All of it in one real price", 0, 0, 0]] },
+  { group: "Your privacy", rows: [["Works without an account", 1, 1, 0], ["Never asks for your bank login", 1, 1, 0]] },
+];
+
 const STORES = ["Best Buy", "Amazon", "Target", "Walmart", "Apple", "The Home Depot", "Macy's", "Nike", "Kohl's", "B&H Photo"];
 
 export default function Marketing({ onStart }: { onStart?: (q: string) => void }) {
@@ -101,12 +108,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
             Rewards adds up the store sale, Rakuten cash back and the credit card that earns the most, so you see the price you will really pay before you check out.
           </p>
           <StartForm onStart={onStart} id="q-hero" />
-          <p className="mk-try">
-            Try{" "}
-            {["AirPods Pro", "Dyson V15", "MacBook Air"].map((x) => (
-              <button key={x} type="button" onClick={() => go(x)}>{x}</button>
-            ))}
-          </p>
+          <Suggestions go={go} />
         </div>
 
         <div className="mk-shot rv">
@@ -115,6 +117,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
             <div className="win-body">
               <Receipt r={best} sources={data.sources} usingMyCards note={note} onDone={() => {}} />
             </div>
+            <div className="win-foot"><WorkTrail data={data} best={best} invented={note.check?.invented.length ?? 0} /></div>
           </div>
           <div className="float f1"><StoreLogo store={best.store} name={best.offer.storeName} size={28} /><div><b>Store sale</b><span>-{money((best.offer.listPrice ?? best.offer.price) - best.offer.price)}</span></div></div>
           <div className="float f2"><span className="rk">R</span><div><b>Rakuten {best.rakuten.pct}%</b><span>-{money(best.rakuten.dollars)}</span></div></div>
@@ -238,21 +241,19 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
             <thead>
               <tr><th scope="col"><span className="sr-only">What you see</span></th><th scope="col">Store site</th><th scope="col">Cash back site</th><th scope="col">Card app</th><th scope="col" className="us">Rewards</th></tr>
             </thead>
-            <tbody>
-              {([
-                ["Sale price", 1, 0, 0],
-                ["Cash back rate", 0, 1, 0],
-                ["Which card earns the most", 0, 0, 1],
-                ["Compared across stores", 0, 0, 0],
-                ["All of it in one real price", 0, 0, 0],
-              ] as const).map(([t, a, b, c]) => (
-                <tr key={t}>
-                  <th scope="row">{t}</th>
-                  {[a, b, c].map((v, i) => <td key={i}>{v ? <Yes /> : <No />}</td>)}
-                  <td className="us"><Yes /></td>
-                </tr>
-              ))}
-            </tbody>
+            {/* Rows are grouped so the table reads in three short chunks (Astryx table-comparison, Miller). */}
+            {CMP.map((g) => (
+              <tbody key={g.group}>
+                <tr className="cmp-group"><th scope="rowgroup">{g.group}</th><td colSpan={3} /><td className="us" /></tr>
+                {g.rows.map(([t, a, b, c]) => (
+                  <tr key={t}>
+                    <th scope="row">{t}</th>
+                    {[a, b, c].map((v, i) => <td key={i}>{v ? <Yes /> : <No />}</td>)}
+                    <td className="us"><Yes /></td>
+                  </tr>
+                ))}
+              </tbody>
+            ))}
           </table>
         </div>
       </section>
