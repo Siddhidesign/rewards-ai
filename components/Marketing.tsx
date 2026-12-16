@@ -11,6 +11,7 @@ import type { Explanation } from "@/lib/types";
 import { ChecksPanel } from "./Checks";
 import { Receipt } from "./Receipt";
 import { Others } from "./RewardsApp";
+import { PriceDrop, TryTheMath } from "./Story";
 import { CardArt, Check, Cross, Logo, money, SearchIcon, StoreLogo } from "./parts";
 
 /* The sample shopper has two common cards, so all three savings show up. */
@@ -84,6 +85,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
         <nav aria-label="Main">
           <a href="#how">How it works</a>
           <a href="#tour">Product</a>
+          <a href="#math">Try the math</a>
           <a href="#trust">Trust</a>
           <a href="#faq">FAQ</a>
         </nav>
@@ -94,7 +96,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
       <section className="band mk-hero" id="top">
         <div className="mk-hero-copy">
           <p className="mk-pill"><span className="dot-live" /> Free. No sign-up. Any US store.</p>
-          <h1>Stop paying the sticker price.</h1>
+          <h1>Stop paying <span className="hl">the sticker price.</span></h1>
           <p className="mk-lede">
             Rewards adds up the store sale, Rakuten cash back and the credit card that earns the most, so you see the price you will really pay before you check out.
           </p>
@@ -139,19 +141,9 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
         <div className="mk-head rv">
           <p className="kicker">The problem</p>
           <h2>Three ways to save. Three different apps. Nobody adds them up.</h2>
-          <p>The sale is on the store's site. Cash back is on Rakuten. Card rewards depend on which card you remember to use. Most people catch one of the three.</p>
+          <p>Scroll to watch one real price drop, one saving at a time.</p>
         </div>
-        <div className="stack-eq rv">
-          <div className="eq-col"><span className="eq-tag sale">On the store's site</span><b>{money(best.offer.listPrice ?? best.offer.price)}</b><span>Price tag</span></div>
-          <div className="eq-op">-</div>
-          <div className="eq-col"><span className="eq-tag sale">Store sale</span><b>{money((best.offer.listPrice ?? best.offer.price) - best.offer.price)}</b><span>{best.offer.storeName}</span></div>
-          <div className="eq-op">-</div>
-          <div className="eq-col"><span className="eq-tag rak">On Rakuten</span><b>{money(best.rakuten.dollars)}</b><span>{best.rakuten.pct}% cash back</span></div>
-          <div className="eq-op">-</div>
-          <div className="eq-col"><span className="eq-tag card">In your wallet</span><b>{money(best.card?.dollars ?? 0)}</b><span>{best.card?.card.name}</span></div>
-          <div className="eq-op">=</div>
-          <div className="eq-col final"><span className="eq-tag fin">Rewards shows</span><b>{money(best.finalPrice)}</b><span>Your real price</span></div>
-        </div>
+        <PriceDrop best={best} />
         <p className="fine center">Sample prices for AirPods Pro 2. Your result depends on the day, the store and your cards.</p>
       </section>
 
@@ -187,6 +179,16 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
 
       {/* TOUR */}
       <Tour data={data} best={best} note={note} />
+
+      {/* CALCULATOR */}
+      <section className="band mk-section" id="math">
+        <div className="mk-head rv">
+          <p className="kicker">Try the math</p>
+          <h2>How much are you leaving at checkout?</h2>
+          <p>Pick a store, a price and the card in your wallet. This uses the same math as the app.</p>
+        </div>
+        <div className="rv"><TryTheMath onOpen={() => (onStart ? onStart("") : (window.location.href = "/app"))} /></div>
+      </section>
 
       {/* TRUST / AI */}
       <section className="band mk-trust" id="trust">
@@ -293,11 +295,32 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
         </div>
       </section>
 
+      <MobileCta onStart={onStart} />
       <footer className="band footer mk-foot">
-        <div className="brand small"><Logo /> Rewards</div>
+        <div className="foot-row">
+          <div className="brand small"><Logo /> Rewards</div>
+          <nav aria-label="Footer"><a href="#how">How it works</a><a href="#tour">Product</a><a href="#math">Try the math</a><a href="#trust">Trust</a><a href="#faq">FAQ</a></nav>
+        </div>
         <p>A guide for before you buy. Prices, cash back and card rates change often, so confirm with the store, Rakuten and your card issuer. Not financial advice. Store names belong to their owners; Rewards is not affiliated with them.</p>
+        <div className="wordmark" aria-hidden="true">rewards</div>
       </footer>
     </div>
+  );
+}
+
+/* Fitts: on phones the main action sits in the thumb zone once the hero search scrolls away. */
+function MobileCta({ onStart }: { onStart?: (q: string) => void }) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const on = () => setShow(window.scrollY > 700 && window.innerHeight + window.scrollY < document.body.scrollHeight - 500);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
+  return (
+    <a className={`mk-sticky${show ? " show" : ""}`} href="/app" onClick={(e) => { if (onStart) { e.preventDefault(); onStart(""); } }}>
+      Find my real price <span aria-hidden="true">&rarr;</span>
+    </a>
   );
 }
 
