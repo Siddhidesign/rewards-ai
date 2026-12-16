@@ -145,7 +145,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples }: Pro
         <div className="hero-inner">
           {!inResults && (
             <>
-              <h1>The price tag is not the price.</h1>
+              <h1>The price tag is <em>not</em> the price.</h1>
               <p className="lede">
                 Search a product. We stack the store sale, Rakuten cash back and the card that earns the most into what you really pay, and show where every number comes from.
               </p>

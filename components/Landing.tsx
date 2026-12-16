@@ -67,12 +67,20 @@ export function HowItChecks() {
   return (
     <section className="band checks-band" id="how">
       <div className="checks-head">
-        <h2>How every answer is checked</h2>
-        <p className="muted">Numbers come from data. The AI only writes words, and a guard checks those words before you see them.</p>
+        <div>
+          <span className="eyebrow">AI guardrails</span>
+          <h2>How every answer is <em>checked</em></h2>
+          <p>Numbers come from data. The AI only writes words, and a guard checks those words before you see them.</p>
+        </div>
+        <div className="bigstat" aria-label="Zero numbers are written by the AI, by design">
+          <b>0</b>
+          <span>numbers written by the AI. By design.</span>
+        </div>
       </div>
       <ol className="pipe">
-        {NODES.map((n) => (
+        {NODES.map((n, i) => (
           <li key={n.t} className={`node ${n.kind}`}>
+            <span className="node-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
             <span className="node-kind">{n.kind === "ai" ? "AI" : n.kind === "guard" ? "Guardrail" : n.kind === "code" ? "Code" : n.kind === "you" ? "You" : "Data"}</span>
             <h3>{n.t}</h3>
             <p>{n.d}</p>
@@ -95,7 +103,8 @@ const FAILS = [
 export function WhenItFails() {
   return (
     <section className="band fails-band">
-      <h2>When something goes wrong, you will know</h2>
+      <span className="eyebrow">Failure states</span>
+      <h2>When something goes wrong, <em>you will know</em></h2>
       <ul className="fails">
         {FAILS.map((f) => (
           <li key={f.t}>
