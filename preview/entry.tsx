@@ -81,7 +81,9 @@ function Switcher() {
 
 /* The live site has two pages, / and /app. The preview swaps between them in place. */
 function Site() {
-  const [view, setView] = useState<{ page: "home" | "app"; q?: string; n: number }>({ page: "home", n: 0 });
+  // The home page is static HTML (public/home). The preview opens straight on the tool, reading ?q= like /app does.
+  const q0 = new URLSearchParams(location.search).get("q") || undefined;
+  const [view, setView] = useState<{ page: "home" | "app"; q?: string; n: number }>({ page: "app", q: q0, n: 0 });
   const goto = (page: "home" | "app", q?: string) => {
     scenario = "normal";
     setView((v) => ({ page, q, n: v.n + 1 }));
@@ -91,7 +93,7 @@ function Site() {
     <Marketing onStart={(q) => goto("app", q || undefined)} />
   ) : (
     <>
-      <RewardsApp key={view.n} api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} initialQuery={view.q} onHome={() => goto("home")} />
+      <RewardsApp key={view.n} api={api} cards={cards} popularCardIds={POPULAR_CARD_IDS} examples={DEMO_EXAMPLES} initialQuery={view.q} onHome={() => { location.href = "index.html"; }} />
       <Switcher />
     </>
   );
