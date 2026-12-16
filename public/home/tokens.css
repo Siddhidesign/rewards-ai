@@ -1,22 +1,31 @@
 :root {
   color-scheme: light;
   --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
-  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.25rem; --text-xl: 1.5625rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
-  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(3rem, 4.4vw + 1rem, 5.25rem);
-  --text-section: clamp(2.25rem, 2.8vw + 1rem, 4rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1rem, 0.3vw + 0.9rem, 1.1875rem);
+  --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.1875rem; --text-xl: 1.5rem; --text-2xl: 1.953rem; --text-3xl: 2.441rem;
+  --text-display-s: clamp(2.25rem, 4vw + 0.5rem, 3.75rem); --text-display: clamp(3rem, 4vw + 1rem, 5rem);
+  --text-section: clamp(2.25rem, 2.4vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.6vw + 0.95rem, 1.5rem); --text-lead: clamp(1.0625rem, 0.3vw + 0.95rem, 1.1875rem);
+  --text-figure: clamp(4rem, 6vw + 1rem, 7.5rem); --text-mast: clamp(6rem, 22vw, 26rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --color-error: oklch(52% 0.2 27); --color-success: oklch(50% 0.12 150);
-  --container: 1440px; --gutter: 32px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
+  --container: 1280px; --gutter: 40px; --gap-columns: 24px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  /* Siddhi's Wix design: off-white page, black hairlines, one red, soft neutral still lifes */
-  --color-paper: oklch(99.2% 0.002 85); --color-paper-2: oklch(96.5% 0.004 85); --color-paper-3: oklch(93% 0.006 85);
-  --color-ink: oklch(16% 0.005 60); --color-ink-2: oklch(30% 0.006 60); --color-muted: oklch(45% 0.008 60);
-  --color-rule: oklch(16% 0.005 60); --color-rule-soft: oklch(82% 0.006 85);
-  --color-accent: oklch(52% 0.2 27); --color-accent-ink: oklch(99.2% 0.002 85); --color-focus: oklch(52% 0.2 27);
-  --font-display: "DM Sans", ui-sans-serif, sans-serif;
-  --font-body: "IBM Plex Mono", ui-monospace, monospace;
-  --font-ui: "DM Sans", ui-sans-serif, sans-serif;
-  --radius-card: 0; --radius-pill: 0; --rule-hair: 1px;
-  --tracking-display: -0.045em; --display-weight: 600;
+  /* After the Orvynt reference Siddhi picked: warm cream stock, a beige band, deep brown bands, soft cards, one red kept for money */
+  --color-paper: oklch(95.5% 0.014 80); --color-paper-2: oklch(91.5% 0.018 75); --color-paper-3: oklch(98% 0.008 80);
+  --color-ink: oklch(24% 0.014 50); --color-ink-2: oklch(40% 0.014 55); --color-muted: oklch(50% 0.014 60); --color-quiet: oklch(56% 0.014 65);
+  --color-rule: oklch(85% 0.016 75);
+  --color-dark: oklch(31% 0.016 50); --color-dark-2: oklch(37% 0.016 50); --color-darkest: oklch(20% 0.01 50);
+  --color-on-dark: oklch(95.5% 0.014 80); --color-on-dark-2: oklch(76% 0.014 70); --color-rule-dark: oklch(45% 0.016 50);
+  --color-accent: oklch(52% 0.2 27); --color-accent-ink: oklch(98% 0.008 80); --color-focus: oklch(52% 0.2 27); --color-focus-dark: oklch(80% 0.1 60);
+  --color-scrim: oklch(18% 0.012 50 / 0.62);
+  --color-scrim-light: oklch(18% 0.012 50 / 0.25);
+  --color-scrim-heavy: oklch(18% 0.012 50 / 0.82);
+  --color-scrim-cta: oklch(24% 0.014 50 / 0.72);
+  --font-display: "Geist", ui-sans-serif, sans-serif;
+  --font-body: "Geist", ui-sans-serif, sans-serif;
+  --font-mast: "Anton", "Impact", sans-serif;
+  --radius-card: 12px; --radius-input: 10px; --radius-chip: 6px; --rule-hair: 1px;
+  --tracking-display: -0.04em; --display-weight: 500;
+  --shadow-lift: 0 12px 32px oklch(24% 0.014 50 / 0.18);
+  --shadow-card: 0 1px 2px oklch(24% 0.014 50 / 0.06);
 }
