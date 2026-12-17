@@ -55,7 +55,7 @@ export function Receipt(props: {
     const s: { title: string; sub: string; href?: string; go?: string }[] = [];
     if (r.rakuten.pct > 0) s.push({ title: "Open the store through Rakuten", sub: `${r.rakuten.pct}% back, ${money(r.rakuten.dollars)}`, href: r.rakuten.url, go: "Open" });
     s.push({ title: `Buy at ${r.offer.storeName}`, sub: r.rakuten.pct > 0 ? "Check out in that same tab" : "The sale price is already on", href: r.offer.url, go: r.rakuten.pct > 0 ? undefined : "Go" });
-    if (r.card) s.push({ title: `Pay with ${r.card.card.name}`, sub: `${r.card.pct}% back, ${money(r.card.dollars)}` });
+    if (r.card) s.push({ title: r.card.card.generic ? "Pay with any 2% cash back card" : `Pay with ${r.card.card.name}`, sub: `${r.card.pct}% back, ${money(r.card.dollars)}` });
     return s;
   }, [r]);
 

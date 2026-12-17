@@ -13,9 +13,18 @@ export function cardRate(card: Card, category: Category): { pct: number; note?: 
   return best;
 }
 
-/** Best card for a purchase among the given cards (all cards if none given). */
+/**
+ * With no cards picked we do not name a card the visitor may not own.
+ * Flat 2% cash back cards are common and have no annual fee, so we use that.
+ */
+export const ANY_CARD: Card = {
+  id: "any-2", name: "Any 2% cash back card", issuer: "Many banks", base: 2, rates: [], currency: "cash", art: ["#4a4a4a", "#8a8a8a"], generic: true,
+};
+
+/** Best card for a purchase among the given cards; a plain 2% card if none given. */
 export function bestCard(price: number, category: Category, cardIds?: string[]): CardPick | null {
-  const pool = cardIds && cardIds.length ? allCards.filter((c) => cardIds.includes(c.id)) : allCards;
+  if (!cardIds || !cardIds.length) return { card: ANY_CARD, pct: 2, dollars: cents((price * 2) / 100) };
+  const pool = allCards.filter((c) => cardIds.includes(c.id));
   let pick: CardPick | null = null;
   for (const card of pool) {
     const { pct, note } = cardRate(card, category);

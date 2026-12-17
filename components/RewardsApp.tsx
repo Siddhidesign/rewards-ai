@@ -151,17 +151,17 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
           {!inResults && (
             <>
               <h1 className="app-h1">What are you buying?</h1>
-              <p className="lede">Type a product or paste a link. You will get the real price after the store sale, Rakuten cash back and your best card.</p>
+              <p className="lede">Type a product. You will get the real price after the store sale, Rakuten cash back and your card.</p>
             </>
           )}
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); void search(query); }}>
             <SearchIcon />
             <input
               id="q"
-              aria-label="Product name or link"
+              aria-label="Product name"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search or paste a link"
+              placeholder="Product name"
               autoComplete="off"
               enterKeyHint="search"
             />
@@ -193,8 +193,8 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
           {!loading && error && (
             <StateCard
               tone="bad"
-              title="The price source did not answer"
-              body={`${error} We would rather show nothing than an old or made-up price.`}
+              title={error.includes("link") ? "We can't read that link yet" : "The price source did not answer"}
+              body={error.includes("link") ? error : `${error} We would rather show nothing than an old or made-up price.`}
               actions={<button className="btn primary" onClick={() => void search(query)}>Try again</button>}
             />
           )}
@@ -214,7 +214,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
             <StateCard
               tone="empty"
               title={`No stores found for "${data.query}"`}
-              body={data.message ?? "Try the full product name, or paste the product page link from any store."}
+              body={data.message ?? "Try the full product name."}
               actions={examples.map((ex) => (
                 <button key={ex} className="chip" onClick={() => void search(ex)}>{ex}</button>
               ))}
@@ -227,11 +227,20 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
                 <div>
                   <h2>{best.offer.title}</h2>
                   <p className="muted">
-                    {data.storesChecked} stores, {myCards.length ? `your ${myCards.length} card${myCards.length > 1 ? "s" : ""}` : `${cards.length} cards`}, checked {timeAgo(data.sources.prices.fetchedAt)}
+                    {data.storesChecked} stores, {myCards.length ? `your ${myCards.length} card${myCards.length > 1 ? "s" : ""}` : "any 2% card"}, checked {timeAgo(data.sources.prices.fetchedAt)}
                   </p>
                 </div>
                 {data.mode === "demo" && <span className="tag warn">Sample prices</span>}
               </div>
+
+              {data.alternatives && (
+                <div className="chips alt" aria-label="Other products">
+                  <span className="muted">Not this one?</span>
+                  {data.alternatives.map((a) => (
+                    <button key={a} type="button" className="chip" onClick={() => void search(a)}>{a}</button>
+                  ))}
+                </div>
+              )}
 
               {data.stale && (
                 <div className="notice">
@@ -318,8 +327,8 @@ function CardPicker(props: { cards: Card[]; popularIds: string[]; selected: stri
     <section className="panel">
       <div className="panel-head">
         <div>
-          <h3>{selected.length ? `Your cards (${selected.length})` : "Best card on the market"}</h3>
-          <p className="muted small">{selected.length ? "We only pick from these." : "Add yours to see what you can earn today."}</p>
+          <h3>{selected.length ? `Your cards (${selected.length})` : "Using any 2% card"}</h3>
+          <p className="muted small">{selected.length ? "We only pick from these." : "Add yours to see your real rate."}</p>
         </div>
         <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>
           {open ? "Done" : selected.length ? "Edit" : "Add cards"}

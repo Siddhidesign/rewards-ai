@@ -32,6 +32,8 @@ export interface Card {
   art?: [string, string];
   /** Shown under the card when it wins. */
   caveat?: string;
+  /** A stand-in for "any 2% card", used when the visitor has not picked cards. */
+  generic?: boolean;
 }
 
 export interface Store {
@@ -90,8 +92,10 @@ export interface SearchResponse {
   dataAsOf: string;
   message?: string;
   sources: Sources;
-  /** When the query could mean several products, we ask instead of guessing. */
+  /** Demo only: when the query could mean several products, we ask instead of guessing. */
   didYouMean?: string[];
+  /** Other products the search found, offered as "Not this one?" swaps. */
+  alternatives?: string[];
   /** Prices older than a few hours. */
   stale?: boolean;
   /** Stores checked, for the loading log and the checks panel. */

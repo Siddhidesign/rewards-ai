@@ -90,7 +90,7 @@
     form.addEventListener('submit', function (e) {
       if (!input.value.trim()) {
         e.preventDefault();
-        err.textContent = 'Type a product or paste a link.';
+        err.textContent = 'Type a product name.';
         form.classList.remove('is-error'); void form.offsetWidth; form.classList.add('is-error');
         input.focus();
         return;

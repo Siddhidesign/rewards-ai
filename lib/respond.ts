@@ -5,19 +5,6 @@ import type { Offer, SearchResponse } from "@/lib/types";
 
 const STALE_MS = 6 * 60 * 60 * 1000;
 
-/**
- * When results are for clearly different products (iPhone 16 vs 16 Pro), ask the shopper
- * which one they mean instead of guessing. Returns up to 4 distinct product names.
- */
-export function ambiguity(offers: Offer[]): string[] | undefined {
-  const key = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(/\s+/).slice(0, 4).join(" ");
-  const groups = new Map<string, string>();
-  for (const o of offers) if (!groups.has(key(o.title))) groups.set(key(o.title), o.title);
-  if (groups.size < 3) return undefined;
-  const top = Math.max(...[...groups.keys()].map((k) => offers.filter((o) => key(o.title) === k).length));
-  return top / offers.length < 0.6 ? [...groups.values()].slice(0, 4) : undefined;
-}
-
 export function buildResponse(args: {
   query: string;
   offers: Offer[];
@@ -26,15 +13,18 @@ export function buildResponse(args: {
   fetchedAt: Date;
   priceSourceName: string;
   didYouMean?: string[];
+  alternatives?: string[];
   message?: string;
 }): SearchResponse {
   const { query, offers, cardIds, mode, fetchedAt, priceSourceName, message } = args;
-  const didYouMean = args.didYouMean ?? ambiguity(offers);
+  // Live searches pick one product (lib/match.ts); only the demo still asks.
+  const didYouMean = args.didYouMean;
   return {
     query,
     mode,
     results: didYouMean ? [] : rankOffers(offers, cardIds),
     didYouMean,
+    alternatives: args.alternatives?.length ? args.alternatives : undefined,
     message,
     stale: Date.now() - fetchedAt.getTime() > STALE_MS,
     storesChecked: offers.length,

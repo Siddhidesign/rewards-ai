@@ -25,8 +25,13 @@ describe("stackOffer", () => {
 });
 
 describe("bestCard", () => {
-  it("picks Prime Visa at Amazon from the whole market", () => {
-    expect(bestCard(100, "amazon")?.card.id).toBe("chase-prime-visa");
+  it("uses a plain 2% card when the visitor has picked none", () => {
+    const pick = bestCard(100, "amazon");
+    expect(pick?.card.generic).toBe(true);
+    expect(pick?.dollars).toBe(2);
+  });
+  it("picks Prime Visa at Amazon from the visitor's cards", () => {
+    expect(bestCard(100, "amazon", ["chase-prime-visa", "citi-double-cash"])?.card.id).toBe("chase-prime-visa");
   });
   it("only picks from the visitor's cards when given", () => {
     expect(bestCard(100, "amazon", ["citi-double-cash", "cap1-quicksilver"])?.card.id).toBe("citi-double-cash");
