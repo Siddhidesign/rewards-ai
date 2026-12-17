@@ -268,6 +268,13 @@ h2 { font-size: var(--text-section); line-height: 1.04; }
 }
 
 @media (max-width: 72rem) { .hero__phone { display: none; } .mast--less { top: 40%; } }
+/* Hero search at tablet widths: the button shrinks to its search chip so a pasted link has room; the label stays for screen readers */
+@media (min-width: 60.01rem) and (max-width: 80rem) {
+  .hero .search .btn { padding: 0; min-width: 52px; }
+  .hero .search .btn__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .hero .search .btn[aria-busy="true"] .chip { animation: chip-busy 900ms var(--ease-out) infinite alternate; }
+}
+@keyframes chip-busy { to { opacity: 0.45; } }
 
 /* phones and tablets */
 @media (max-width: 60rem) {
@@ -309,3 +316,5 @@ h2 { font-size: var(--text-section); line-height: 1.04; }
   .search { border-radius: var(--radius-tile); }
   .search .btn { flex: 1 1 100%; }
 }
+
+@media (prefers-reduced-motion: reduce) { .hero .search .btn[aria-busy="true"] .chip { animation: none; opacity: 0.6; } }
