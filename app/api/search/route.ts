@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { demoAmbiguity, demoOffers, DEMO_EXAMPLES } from "@/lib/demo";
-import { pickProduct, queryFromLink } from "@/lib/match";
-import { liveOffers } from "@/lib/prices";
+import { mergeStores, pickProduct, queryFromLink } from "@/lib/match";
+import { liveOffers, productStores } from "@/lib/prices";
 import { buildResponse } from "@/lib/respond";
 import type { Offer } from "@/lib/types";
 
@@ -24,8 +24,16 @@ export async function GET(req: Request) {
   try {
     if (key) {
       const live = await liveOffers(query, key);
-      const picked = pickProduct(query, live.rows);
-      offers = picked.offers;
+      // Name the product from the most relevant listing, then ask for every store selling it.
+      let picked = pickProduct(query, live.rows, { anyStoreAnchor: true });
+      const token = picked.anchor?.pageToken;
+      const stores = token ? await productStores(token, key).catch(() => []) : [];
+      offers = mergeStores(picked, stores);
+      if (!offers.length) {
+        // No store list (or none we know): fall back to the search's own rows from stores we know.
+        picked = pickProduct(query, live.rows);
+        offers = picked.offers;
+      }
       alternatives = picked.alternatives;
       fetchedAt = live.fetchedAt;
     } else {

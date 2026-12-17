@@ -1,4 +1,4 @@
-import type { RawListing } from "@/lib/match";
+import type { RawListing, StoreListing } from "@/lib/match";
 
 
 /**
@@ -24,4 +24,20 @@ export async function liveOffers(query: string, apiKey: string): Promise<{ rows:
   const fetchedAt = Number.isNaN(created.getTime()) ? new Date() : created;
 
   return { rows: data.shopping_results ?? [], fetchedAt };
+}
+
+/**
+ * Every store selling one exact product, from Google's product page (SerpApi Immersive Product API).
+ * Costs one more search from the monthly quota, so it runs once per new query and is cached like the search.
+ */
+export async function productStores(pageToken: string, apiKey: string): Promise<StoreListing[]> {
+  const url = new URL("https://serpapi.com/search.json");
+  url.searchParams.set("engine", "google_immersive_product");
+  url.searchParams.set("page_token", pageToken);
+  url.searchParams.set("more_stores", "true");
+  url.searchParams.set("api_key", apiKey);
+  const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 } });
+  if (!res.ok) throw new Error(`Store lookup failed (${res.status})`);
+  const data = (await res.json()) as { product_results?: { stores?: StoreListing[] } };
+  return data.product_results?.stores ?? [];
 }

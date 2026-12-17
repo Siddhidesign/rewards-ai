@@ -11,6 +11,9 @@ export interface RawListing {
   product_link?: string;
   link?: string;
   thumbnail?: string;
+  multiple_sources?: boolean;
+  /** Opens the product page that lists every store selling this exact product. */
+  immersive_product_page_token?: string;
 }
 
 const USED = /\b(pre-?owned|used|refurb(ished)?|renewed|open[- ]box|like new|for parts)\b/i;
@@ -91,37 +94,58 @@ export interface Picked {
   alternatives: string[];
   /** Rows dropped, by reason, for the checks panel. */
   dropped: Record<string, number>;
+  /** The product we chose, and its token for the every-store lookup when the search gave one. */
+  anchor?: { title: string; pageToken?: string };
 }
+
+/** "Stanley x Arsenal": a special edition, unless the shopper typed it. */
+const COLLAB = /\s[x×]\s+[A-Z0-9]/;
+
+/** Reasons a row can still name the product even though we will not show its price. */
+const ANCHOR_OK = new Set(["marketplace", "unknown_store", null]);
 
 /**
  * Turn raw shopping rows into one confident product.
- * 1. Keep only new items sold by stores we know.
- * 2. Anchor on the first (most relevant) row that covers the query best.
- * 3. Keep the anchor's product at every store; drop prices far below the rest.
+ * 1. Anchor on the most relevant row that covers the query best. With anyStoreAnchor, that row may
+ *    come from any seller (its price is never shown); we only use it to name the product and to
+ *    look up every store that sells it.
+ * 2. Keep only new items from stores we know, for that same product.
+ * 3. Drop prices far below the rest.
  */
-export function pickProduct(query: string, rows: RawListing[]): Picked {
+export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreAnchor?: boolean } = {}): Picked {
   const dropped: Record<string, number> = {};
   const kept: RawListing[] = [];
+  const candidates: RawListing[] = [];
+  const collabOk = COLLAB.test(query);
   for (const r of rows) {
-    const why = rejectReason(r);
+    let why: string | null = rejectReason(r);
+    if (!why && !collabOk && COLLAB.test(r.title ?? "")) why = "custom";
     if (why) dropped[why] = (dropped[why] ?? 0) + 1;
     else kept.push(r);
+    const anchorable = ANCHOR_OK.has(why) && !(!collabOk && COLLAB.test(r.title ?? ""));
+    // A seller's one-off listing only names itself; a product many stores sell names the product.
+    const anyStoreOk = anchorable && !!r.immersive_product_page_token && (!why || !!r.multiple_sources);
+    if (opts.anyStoreAnchor ? anyStoreOk : !why) candidates.push(r);
   }
-  if (!kept.length) return { offers: [], alternatives: [], dropped };
+  if (!candidates.length) return { offers: [], alternatives: [], dropped };
 
   const qw = words(query);
   const qm = modelWords(query);
   const score = (t: string) => {
     let s = overlap(qw, words(t));
     for (const m of qm) if (!modelWords(t).has(m)) s -= 0.5;
+    // A part number the shopper did not type (mfhp4) usually means a variant or a reseller's listing.
+    for (const m of modelWords(t)) if (!qm.has(m) && /[a-z]/.test(m) && /\d/.test(m) && m.length > 3) s -= 0.2;
     // Prefer the plain product over versions and bundles the shopper did not type.
     for (const v of variants(t)) if (!qw.includes(v)) s -= 0.2;
     if (BUNDLE.test(t) && !BUNDLE.test(query)) s -= 0.5;
     return s;
   };
-  // Most relevant first among the best-covering rows.
-  const best = Math.max(...kept.map((r) => score(r.title ?? "")));
-  const anchor = kept.find((r) => score(r.title ?? "") >= best - 0.01)!;
+  // Most relevant first among the best-covering rows; a row many stores sell beats a one-off.
+  const best = Math.max(...candidates.map((r) => score(r.title ?? "")));
+  const top = candidates.filter((r) => score(r.title ?? "") >= best - 0.01);
+  const known = (r: RawListing) => !rejectReason(r);
+  const anchor = top.find((r) => known(r) && r.multiple_sources) ?? top.find(known) ?? top.find((r) => r.multiple_sources) ?? top[0];
   const anchorTitle = anchor.title ?? query;
 
   const offers: Offer[] = [];
@@ -145,14 +169,52 @@ export function pickProduct(query: string, rows: RawListing[]): Picked {
       image: r.thumbnail,
     });
   }
+  return { offers: dropOutliers(offers, dropped), alternatives, dropped, anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token } };
+}
 
-  // A price under half the middle price is almost always a wrong item or a listing error.
+/** A price under half the middle price is almost always a wrong item or a listing error. */
+export function dropOutliers(offers: Offer[], dropped: Record<string, number>): Offer[] {
   const sorted = offers.map((o) => o.price).sort((a, b) => a - b);
   const mid = sorted[Math.floor(sorted.length / 2)] ?? 0;
   const sane = offers.filter((o) => sorted.length < 3 || o.price >= mid * 0.5);
-  if (sane.length < offers.length) dropped.price_outlier = offers.length - sane.length;
+  if (sane.length < offers.length) dropped.price_outlier = (dropped.price_outlier ?? 0) + offers.length - sane.length;
+  return sane;
+}
 
-  return { offers: sane, alternatives, dropped };
+/** One store's offer from the product page (every store selling this exact product). */
+export interface StoreListing {
+  name?: string;
+  link?: string;
+  title?: string;
+  extracted_price?: number;
+  extracted_original_price?: number;
+  details_and_offers?: string[];
+}
+
+/**
+ * Merge every store's offer for the chosen product into the search offers.
+ * The product page lists the exact product, so only the store and condition are checked here.
+ */
+export function mergeStores(picked: Picked, stores: StoreListing[]): Offer[] {
+  const byStore = new Map(picked.offers.map((o) => [findStore(o.storeName)!.id, o]));
+  for (const s of stores) {
+    const detail = (s.details_and_offers ?? []).join(" ");
+    const why = rejectReason({ source: s.name, title: `${s.title ?? ""} ${detail}`, extracted_price: s.extracted_price });
+    if (why) {
+      picked.dropped[why] = (picked.dropped[why] ?? 0) + 1;
+      continue;
+    }
+    const store = findStore(s.name!)!;
+    // The product page's price is the store's current price for this exact item.
+    byStore.set(store.id, {
+      title: picked.anchor?.title ?? s.title ?? "",
+      storeName: store.name,
+      price: s.extracted_price!,
+      listPrice: typeof s.extracted_original_price === "number" && s.extracted_original_price > s.extracted_price! ? s.extracted_original_price : undefined,
+      url: s.link ?? "",
+    });
+  }
+  return dropOutliers([...byStore.values()], picked.dropped);
 }
 
 /**

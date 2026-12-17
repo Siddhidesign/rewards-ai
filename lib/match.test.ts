@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickProduct, queryFromLink, rejectReason } from "@/lib/match";
+import { mergeStores, pickProduct, queryFromLink, rejectReason } from "@/lib/match";
 
 describe("rejectReason", () => {
   it("drops used, marketplace sellers, unknown stores and multipacks", () => {
@@ -43,5 +43,33 @@ describe("queryFromLink", () => {
   });
   it("leaves plain words alone", () => {
     expect(queryFromLink("Dyson V15")).toBeUndefined();
+  });
+});
+
+describe("every store for one product", () => {
+  const rows = [
+    { source: "Walmart - FutureTech", title: "Nintendo Switch 2", extracted_price: 629, multiple_sources: true, immersive_product_page_token: "tok-switch" },
+    { source: "Best Buy", title: "Nintendo Switch 2 Console + The Legend Of Zelda", extracted_price: 569.98, immersive_product_page_token: "tok-bundle" },
+  ];
+  it("names the product from a reseller row but never shows the reseller's price", () => {
+    const p = pickProduct("Nintendo Switch 2", rows, { anyStoreAnchor: true });
+    expect(p.anchor).toEqual({ title: "Nintendo Switch 2", pageToken: "tok-switch" });
+    expect(p.offers).toEqual([]);
+    const offers = mergeStores(p, [
+      { name: "Target", title: "Nintendo Switch 2", extracted_price: 449.99, link: "https://target.com/x" },
+      { name: "Best Buy", title: "Nintendo Switch 2", extracted_price: 449.99, details_and_offers: ["In stock online"] },
+      { name: "GameStop", title: "Nintendo Switch 2", extracted_price: 399.99, details_and_offers: ["Refurbished"] },
+      { name: "eBay", title: "Nintendo Switch 2", extracted_price: 520 },
+      { name: "Bob's Games", title: "Nintendo Switch 2", extracted_price: 300 },
+    ]);
+    expect(offers.map((o) => o.storeName).sort()).toEqual(["Best Buy", "Target"]);
+    expect(p.dropped.used).toBe(1);
+  });
+  it("skips a special edition the shopper did not type", () => {
+    const p = pickProduct("Stanley Quencher 40 oz", [
+      { source: "DICK'S Sporting Goods", title: "Stanley x Arsenal 40 oz. Quencher", extracted_price: 55 },
+      { source: "Target", title: "Stanley Quencher H2.0 FlowState Tumbler 40oz", extracted_price: 45 },
+    ]);
+    expect(p.offers.map((o) => o.storeName)).toEqual(["Target"]);
   });
 });
