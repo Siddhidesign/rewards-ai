@@ -21,7 +21,7 @@
   --color-coral: oklch(72% 0.15 32); --color-coral-soft: oklch(95% 0.03 32);
   --color-accent: oklch(27% 0.035 205); --color-accent-ink: oklch(100% 0 0);
   --color-focus: oklch(55% 0.12 200); --color-focus-dark: oklch(84% 0.065 185);
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(42% 0.07 190);
+  --color-error: oklch(52% 0.19 27); --color-stamp: oklch(53% 0.2 27); --color-stamp-wash: oklch(53% 0.2 27 / 0.06); --color-success: oklch(42% 0.07 190);
   --color-shadow: oklch(26% 0.01 265 / 0.12); --color-shadow-strong: oklch(26% 0.01 265 / 0.28);
   --color-shine: oklch(100% 0 0 / 0.55);
   --font-display: "Sora", ui-sans-serif, sans-serif;

@@ -39,6 +39,16 @@
 
   // staggered reveals and the receipt demo, when they scroll in
   var demo = document.querySelector('[data-demo]');
+  var stamp = document.querySelector('[data-stamp]');
+  var saved = document.querySelector('[data-saved]');
+  function slam() {
+    if (!stamp || still) return;
+    stamp.classList.remove('is-down'); demo.classList.remove('is-hit');
+    void stamp.offsetWidth;
+    stamp.classList.add('is-down');
+    setTimeout(function () { demo.classList.add('is-hit'); }, 200);
+  }
+  if (demo) demo.addEventListener('animationend', function (e) { if (e.target === demo) demo.classList.remove('is-hit'); });
   function playDemo() {
     if (!demo || still) return;
     demo.classList.remove('is-playing');
@@ -47,6 +57,7 @@
       demo.classList.remove('is-waiting');
       void demo.offsetWidth;
       demo.classList.add('is-playing');
+      setTimeout(slam, 1900);
     }, 1100);
   }
   if ('IntersectionObserver' in window) {
@@ -118,6 +129,7 @@
     });
     var reward = best ? cents(CHECKOUT * best.pct / 100) : 0;
     var price = cents(CHECKOUT - RAKUTEN - reward);
+    if (saved) saved.textContent = money(cents(249 - price));
     lineName.textContent = best ? best.name + ' ' + best.pct + '%' : 'No card picked';
     lineAmt.textContent = best ? '\u2212' + money(reward) : '$0.00';
     lineAmt.classList.toggle('is-none', !best);
@@ -130,7 +142,7 @@
         if (t0 === null) t0 = t;
         var k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3);
         total.textContent = money(from + (price - from) * e);
-        if (k < 1) requestAnimationFrame(step); else { total.textContent = money(price); total.classList.remove('pop'); void total.offsetWidth; total.classList.add('pop'); }
+        if (k < 1) requestAnimationFrame(step); else { total.textContent = money(price); total.classList.remove('pop'); void total.offsetWidth; total.classList.add('pop'); slam(); }
       });
     }
     say(best ? 'Best card: ' + best.name + ', ' + best.pct + '%. Real price ' + money(price) + '.' : 'No card picked. Real price ' + money(price) + '.');
