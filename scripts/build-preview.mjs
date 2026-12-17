@@ -15,7 +15,7 @@ const html = `<!DOCTYPE html>
 <title>Rewards website preview</title>
 <meta name="claude:search" content="A preview of a website that shows the real price of a product. Search a product and see each store's price with Rakuten cash back and the best credit card stacked into one number, plus steps to get it. Uses sample prices. Like a price comparison or cashback finder.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap">
 <style>${css}</style></head>
 <body><div id="root"></div><script>${code}</script></body></html>`;
 mkdirSync("preview-dist", { recursive: true });
