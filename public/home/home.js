@@ -39,17 +39,14 @@
 
   // staggered reveals and the receipt demo, when they scroll in
   var demo = document.querySelector('[data-demo]');
-  var replay = document.querySelector('.replay');
   function playDemo() {
     if (!demo || still) return;
     demo.classList.remove('is-playing');
     demo.classList.add('is-waiting');
-    if (replay) replay.setAttribute('aria-busy', 'true');
     setTimeout(function () {
       demo.classList.remove('is-waiting');
       void demo.offsetWidth;
       demo.classList.add('is-playing');
-      setTimeout(function () { if (replay) replay.removeAttribute('aria-busy'); }, 1900);
     }, 1100);
   }
   if ('IntersectionObserver' in window) {
@@ -65,7 +62,6 @@
   } else {
     document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('in'); });
   }
-  if (replay && !still) { replay.hidden = false; replay.addEventListener('click', playDemo); }
 
   // search forms: clear with a dissolve, shake on empty, swap the label while it loads
   document.querySelectorAll('[data-search]').forEach(function (form) {
@@ -105,11 +101,44 @@
     timer = setTimeout(function () { toast.classList.remove('is-open'); }, 3200);
   }
   if (toast) toast.querySelector('.toast__close').addEventListener('click', function () { toast.classList.remove('is-open'); });
+  // card picker: the receipt above recounts with the best card you ticked.
+  // Sample numbers: $199.00 at checkout and $1.99 Rakuten, rewards rounded to the cent the way the tool does.
+  var CHECKOUT = 199, RAKUTEN = 1.99;
+  var lineName = document.querySelector('[data-card-name]');
+  var lineAmt = document.querySelector('[data-card-amt]');
+  var line = document.querySelector('[data-card-line]');
+  var total = document.querySelector('[data-total]');
+  var shown = 191.04;
+  function cents(n) { return Math.round(n * 100) / 100; }
+  function recount() {
+    var best = null;
+    document.querySelectorAll('.pick[aria-pressed="true"]').forEach(function (b) {
+      var pct = parseFloat(b.dataset.pct);
+      if (!best || pct > best.pct) best = { name: b.dataset.card, pct: pct };
+    });
+    var reward = best ? cents(CHECKOUT * best.pct / 100) : 0;
+    var price = cents(CHECKOUT - RAKUTEN - reward);
+    lineName.textContent = best ? best.name + ' ' + best.pct + '%' : 'No card picked';
+    lineAmt.textContent = best ? '\u2212' + money(reward) : '$0.00';
+    lineAmt.classList.toggle('is-none', !best);
+    line.classList.remove('is-swapping'); void line.offsetWidth; if (!still) line.classList.add('is-swapping');
+    var from = shown, t0 = null;
+    shown = price;
+    if (still) { total.textContent = money(price); }
+    else {
+      requestAnimationFrame(function step(t) {
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / 600), e = 1 - Math.pow(1 - k, 3);
+        total.textContent = money(from + (price - from) * e);
+        if (k < 1) requestAnimationFrame(step); else { total.textContent = money(price); total.classList.remove('pop'); void total.offsetWidth; total.classList.add('pop'); }
+      });
+    }
+    say(best ? 'Best card: ' + best.name + ', ' + best.pct + '%. Real price ' + money(price) + '.' : 'No card picked. Real price ' + money(price) + '.');
+  }
   document.querySelectorAll('.pick').forEach(function (b) {
     b.addEventListener('click', function () {
-      var on = b.getAttribute('aria-pressed') !== 'true';
-      b.setAttribute('aria-pressed', String(on));
-      say(on ? b.dataset.card + ' picked. In the tool, it stays in your browser.' : b.dataset.card + ' removed.');
+      b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true'));
+      recount();
     });
   });
 

@@ -4,7 +4,7 @@
   --text-xs: 0.8125rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.125rem; --text-xl: 1.375rem; --text-2xl: 1.75rem; --text-3xl: 2.25rem;
   --text-display: clamp(2.25rem, 2vw + 1.25rem, 3.25rem);
   --text-section: clamp(2.25rem, 2.6vw + 1rem, 3.75rem); --text-title: clamp(1.25rem, 0.6vw + 0.95rem, 1.5rem); --text-lead: clamp(1rem, 0.3vw + 0.9rem, 1.125rem);
-  --text-figure: clamp(2.5rem, 3vw + 1rem, 3.5rem); --text-mast: clamp(5.5rem, 21vw, 19rem);
+  --text-figure: clamp(2.5rem, 3vw + 1rem, 3.5rem); --text-mast: clamp(5.5rem, 21vw, 19rem); --text-mast-hero: clamp(5.5rem, 16vw, 15rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms; --dur-xl: 700ms;
   --container: 1280px; --gutter: 40px; --gap-columns: 24px; --section-gap-s: 96px; --section-gap: 128px; --section-gap-l: 160px;
