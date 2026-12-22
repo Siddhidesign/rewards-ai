@@ -96,6 +96,8 @@ export interface Picked {
   dropped: Record<string, number>;
   /** The product we chose, and its token for the every-store lookup when the search gave one. */
   anchor?: { title: string; pageToken?: string };
+  /** Sizes or model numbers the shopper typed that the chosen product does not have ("81"). */
+  missing?: string[];
 }
 
 /** "Stanley x Arsenal": a special edition, unless the shopper typed it. */
@@ -169,7 +171,12 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
       image: r.thumbnail,
     });
   }
-  return { offers: dropOutliers(offers, dropped), alternatives, dropped, anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token } };
+  const missing = [...qm].filter((m) => !modelWords(anchorTitle).has(m));
+  return {
+    offers: dropOutliers(offers, dropped), alternatives, dropped,
+    anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token },
+    missing: missing.length ? missing : undefined,
+  };
 }
 
 /** A price under half the middle price is almost always a wrong item or a listing error. */

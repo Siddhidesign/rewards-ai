@@ -233,6 +233,10 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
                 {data.mode === "demo" && <span className="tag warn">Sample prices</span>}
               </div>
 
+              {data.message && (
+                <div className="notice"><span>{data.message}</span></div>
+              )}
+
               {data.alternatives && (
                 <div className="chips alt" aria-label="Other products">
                   <span className="muted">Not this one?</span>

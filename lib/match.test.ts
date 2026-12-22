@@ -73,3 +73,10 @@ describe("every store for one product", () => {
     expect(p.offers.map((o) => o.storeName)).toEqual(["Target"]);
   });
 });
+
+describe("closest match", () => {
+  it("says which typed size the chosen product lacks", () => {
+    const p = pickProduct("Tide Pods 81 count", [{ source: "Target", title: "Tide Oxi Odor Laundry Detergent Pods", extracted_price: 27.49 }]);
+    expect(p.missing).toEqual(["81"]);
+  });
+});

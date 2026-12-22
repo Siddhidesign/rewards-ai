@@ -20,6 +20,7 @@ export async function GET(req: Request) {
   const key = process.env.SERPAPI_KEY;
   let offers: Offer[];
   let alternatives: string[] | undefined;
+  let missing: string[] | undefined;
   let fetchedAt = new Date();
   try {
     if (key) {
@@ -35,6 +36,7 @@ export async function GET(req: Request) {
         offers = picked.offers;
       }
       alternatives = picked.alternatives;
+      missing = picked.missing;
       fetchedAt = live.fetchedAt;
     } else {
       offers = demoOffers(query);
@@ -55,7 +57,9 @@ export async function GET(req: Request) {
     priceSourceName: key ? "Google Shopping (via SerpApi)" : "Sample prices",
     didYouMean: key ? undefined : demoAmbiguity(query),
     alternatives,
-    message: offers.length || demoAmbiguity(query) ? undefined : key
+    message: offers.length
+      ? missing && `Closest match. No store we know lists "${missing.join(" ")}" for this, so check the size or model before you buy.`
+      : demoAmbiguity(query) ? undefined : key
       ? "No store we know sells this new under that name. Try the full product name."
       : `The demo has sample prices for ${DEMO_EXAMPLES.join(", ")}.`,
   });
