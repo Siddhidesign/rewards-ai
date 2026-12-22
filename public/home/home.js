@@ -165,3 +165,18 @@
     document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setMenu(false); });
   }
 })();
+
+// 3D hero: on wider screens, after the page has loaded, fetch the WebGL card stack (three.js) that takes the phone's place.
+// Phones keep the CSS-only depth below; without WebGL the phone screenshot stays.
+(function () {
+  var stage = document.querySelector('.hero__stage');
+  if (!stage || !window.matchMedia('(min-width: 60.01rem)').matches) return;
+  var probe = document.createElement('canvas');
+  if (!(probe.getContext('webgl2') || probe.getContext('webgl'))) return;
+  function load() {
+    var s = document.createElement('script');
+    s.src = '/home/hero3d.js'; s.async = true;
+    document.head.appendChild(s);
+  }
+  if (document.readyState === 'complete') load(); else window.addEventListener('load', load, { once: true });
+})();
