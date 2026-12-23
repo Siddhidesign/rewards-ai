@@ -32,7 +32,7 @@ export function StoreLogo({ store, name, size = 44 }: { store: Store | null; nam
   const b = store?.brand ?? { bg: "var(--chip)", fg: "var(--ink)", mark: name.slice(0, 1).toUpperCase() };
   return (
     <span className="logo" style={{ background: b.bg, color: b.fg, width: size, height: size }}>
-      {b.mark || <AppleMark />}
+      {b.mark}
     </span>
   );
 }
@@ -46,13 +46,13 @@ export function CardArt({ card }: { card: Card }) {
   );
 }
 
-const CONF: Record<Confidence, { label: string; cls: string }> = {
+export const CONF: Record<Confidence, { label: string; cls: string }> = {
   verified: { label: "Verified", cls: "ok" },
   estimate: { label: "Estimate", cls: "est" },
   unknown: { label: "Not in our data", cls: "unk" },
 };
-export function ConfidenceChip({ c }: { c: Confidence }) {
-  return <span className={`conf ${CONF[c].cls}`}>{CONF[c].label}</span>;
+export function ConfidenceChip({ c, label }: { c: Confidence; label?: string }) {
+  return <span className={`conf ${CONF[c].cls}`}>{label ?? CONF[c].label}</span>;
 }
 
 export function timeAgo(iso: string) {
@@ -100,10 +100,5 @@ export const Info = () => (
   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
     <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" fill="none" />
     <path d="M12 11v5M12 8v.5" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
-  </svg>
-);
-export const AppleMark = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-    <path fill="currentColor" d="M16.4 12.6c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.9-3.5.9-.7 0-1.8-.8-3-.8-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.3.8 1.1 1.7 2.4 2.9 2.3 1.2 0 1.6-.7 3-.7s1.8.7 3 .7c1.3 0 2.1-1.1 2.8-2.3.9-1.3 1.3-2.6 1.3-2.6s-2.5-1-2.5-3.8zM14.1 5.8c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.7 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.7-1.3z" />
   </svg>
 );

@@ -101,7 +101,7 @@ function start() {
       at: [-0.7, 1.25, -0.5], rot: [0.32, -0.5, 0.2] },
     { bg: '--color-mint', ink: '--color-ink', label: 'Rakuten cash back', tag: '1%', amount: '\u2212$1.99',
       at: [0.05, 0.0, 0], rot: [0.26, -0.4, 0.09] },
-    { bg: '--color-coral', ink: '--color-ink', label: 'Blue Cash Everyday', tag: '3%', amount: '\u2212$5.97', foot: ['Real price', '$191.04'],
+    { bg: '--color-coral', ink: '--color-ink', label: 'Blue Cash Everyday', tag: '3%', amount: '\u2212$5.97', foot: ['After rewards', '$191.04'],
       at: [0.7, -1.25, 0.5], rot: [0.2, -0.3, -0.03] },
   ];
   const rig = new Group(); scene.add(rig);

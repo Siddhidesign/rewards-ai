@@ -17,6 +17,8 @@ export interface RawListing {
 }
 
 const USED = /\b(pre-?owned|used|refurb(ished)?|renewed|open[- ]box|like new|for parts)\b/i;
+/** A phone tied to one carrier, or a price that is really a monthly payment. */
+const TIED = /\b(prepaid|carrier[- ]locked|locked to|activation required|tracfone|straight talk|cricket wireless|simple mobile|boost mobile)\b|\/\s*mo(nth)?\b|\bper month\b|\bmonthly payments?\b/i;
 /** Multipacks and cases price a different thing than one item. */
 const MULTI = /\b(pack of \d+|\d+\s*-?\s*(pack|pk|pcs?|pieces|count case)\b|case of \d+|\d+\s*\/\s*case|carton|bulk)\b/i;
 
@@ -26,9 +28,10 @@ const MARKETPLACES = new Set(["ebay"]);
 /** Made to order: not the same item at another store. */
 const CUSTOM = /\b(custom|personali[sz]ed|engraved|monogram(med)?)\b/i;
 
-export function rejectReason(r: RawListing): "used" | "marketplace" | "unknown_store" | "multipack" | "custom" | "no_price" | null {
+export function rejectReason(r: RawListing): "used" | "tied" | "marketplace" | "unknown_store" | "multipack" | "custom" | "no_price" | null {
   if (!r.source || typeof r.extracted_price !== "number" || r.extracted_price <= 0) return "no_price";
   if (r.second_hand_condition || USED.test(r.title ?? "")) return "used";
+  if (TIED.test(r.title ?? "")) return "tied";
   // "Walmart - SellerName", "eBay - sellername": a marketplace seller, not the store itself.
   if (/\s-\s/.test(r.source)) return "marketplace";
   const store = findStore(r.source);
@@ -80,11 +83,39 @@ function sameProduct(anchor: string, title: string): boolean {
   for (const m of am) if (!tm.has(m)) return false;
   // Extra model words in the other title (Pro 3 vs Pro) mean a different product.
   // A model code like NC301 also counts when the anchor has none.
-  for (const m of tm) if (!am.has(m) && (am.size > 0 || /[a-z]/.test(m))) return false;
+  // So does a generation: Switch and Switch 2.
+  for (const m of tm) if (!am.has(m) && (am.size > 0 || /[a-z]/.test(m) || /^[2-9]$/.test(m))) return false;
   const aw = words(anchor).filter((w) => !/\d/.test(w));
   const tw = words(title).filter((w) => !/\d/.test(w));
   // Without a model number to agree on, the names must match more closely.
   return am.size > 0 ? Math.max(overlap(aw, tw), overlap(tw, aw)) >= 0.5 : Math.min(overlap(aw, tw), overlap(tw, aw)) >= 0.6;
+}
+
+/** Things sold to go with a product. Seen after the product's name, they mean the listing is the add-on. */
+const PART = /\b(ear ?(pads?|cushions?|tips?|hooks?)|batter(y|ies)|chargers?|charging (cable|dock|stand)|cables?|adapters?|pints?|lids?|straws?|straps?|bands?|cases?|covers?|skins?|sleeves?|screen protectors?|mounts?|stands?|remotes?|hoses?|brush ?(rolls?|heads?)|rollers?|filters?|attachments?|nozzles?|blades?|parts?|manual)\b/i;
+const FITS = /\b(replacement|spare|compatible with|designed for|fits)\b/i;
+
+/**
+ * True when a title is a spare part or accessory for what the shopper typed: "Sony WH-1000XM5 Ear Pads"
+ * for "sony wh-1000xm5", or "Battery for Dyson V15" for "dyson v15".
+ */
+export function isPart(query: string, title: string): boolean {
+  if (PART.test(query) || FITS.test(query)) return false;
+  if (FITS.test(title)) return true;
+  const typed = new Set(words(query));
+  const covers = (s: string) => words(s).filter((w) => typed.has(w)).length;
+  // "Ear pads for Sony WH-1000XM5": what they typed only comes after "for".
+  const [before, after] = title.split(/\bfor\b/i, 2);
+  if (after && covers(after) > covers(before) && PART.test(before)) return true;
+  // Extras named after "with", a comma or a dash come along with the product; they are not the product.
+  let item = title.split(/\bwith\b|\bw\/|,|\s[-–|]\s|\(|\+/i)[0];
+  // An Apple Watch is sold by its case and band, and AirPods come in one.
+  if (/\bwatch\b/i.test(item)) item = item.replace(/\b(cases?|(sport |milanese |solo )?(bands?|loops?))\b/gi, " ");
+  if (/\b(airpods|earbuds)\b/i.test(item)) item = item.replace(/\b(magsafe|wireless)? ?(charging )?case\b/gi, " ");
+  // Only words after the product's name count: "Stand Mixer" is a mixer, "Mixer Stand" is not.
+  const hits = [...item.matchAll(/[a-z0-9.-]+/gi)].filter((m) => words(m[0]).some((w) => typed.has(w)));
+  const last = hits.at(-1);
+  return PART.test(last ? item.slice(last.index + last[0].length) : item);
 }
 
 export interface Picked {
@@ -122,9 +153,10 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
   for (const r of rows) {
     let why: string | null = rejectReason(r);
     if (!why && !collabOk && COLLAB.test(r.title ?? "")) why = "custom";
+    if (!why && isPart(query, r.title ?? "")) why = "part";
     if (why) dropped[why] = (dropped[why] ?? 0) + 1;
     else kept.push(r);
-    const anchorable = ANCHOR_OK.has(why) && !(!collabOk && COLLAB.test(r.title ?? ""));
+    const anchorable = ANCHOR_OK.has(why) && !isPart(query, r.title ?? "") && !(!collabOk && COLLAB.test(r.title ?? ""));
     // A seller's one-off listing only names itself; a product many stores sell names the product.
     const anyStoreOk = anchorable && !!r.immersive_product_page_token && (!why || !!r.multiple_sources);
     const skipped = !!r.immersive_product_page_token && !!opts.skipTokens?.includes(r.immersive_product_page_token);
@@ -195,8 +227,9 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
 /** A price under half the middle price is almost always a wrong item or a listing error. */
 export function dropOutliers(offers: Offer[], dropped: Record<string, number>): Offer[] {
   const sorted = offers.map((o) => o.price).sort((a, b) => a - b);
+  // With two prices the higher one is the yardstick: better to miss a deal than to show the wrong item.
   const mid = sorted[Math.floor(sorted.length / 2)] ?? 0;
-  const sane = offers.filter((o) => sorted.length < 3 || o.price >= mid * 0.5);
+  const sane = offers.filter((o) => sorted.length < 2 || o.price >= mid * 0.5);
   if (sane.length < offers.length) dropped.price_outlier = (dropped.price_outlier ?? 0) + offers.length - sane.length;
   return sane;
 }

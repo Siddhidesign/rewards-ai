@@ -9,7 +9,6 @@ const STALE_MS = 6 * 60 * 60 * 1000;
 export function buildResponse(args: {
   query: string;
   offers: Offer[];
-  cardIds: string[];
   mode: SearchResponse["mode"];
   fetchedAt: Date;
   priceSourceName: string;
@@ -17,13 +16,13 @@ export function buildResponse(args: {
   alternatives?: string[];
   message?: string;
 }): SearchResponse {
-  const { query, offers, cardIds, mode, fetchedAt, priceSourceName, message } = args;
+  const { query, offers, mode, fetchedAt, priceSourceName, message } = args;
   // Live searches pick one product (lib/match.ts); only the demo still asks.
   const didYouMean = args.didYouMean;
   return {
     query,
     mode,
-    results: didYouMean ? [] : rankOffers(offers, cardIds),
+    results: didYouMean ? [] : rankOffers(offers),
     didYouMean,
     alternatives: args.alternatives?.length ? args.alternatives : undefined,
     message,

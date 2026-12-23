@@ -6,12 +6,21 @@ import type { Card, CardPick, Category, Offer, StackedOffer } from "@/lib/types"
 const cents = (n: number) => Math.round(n * 100) / 100;
 
 /** The percent a card earns in a category, with the condition that applies. */
-export function cardRate(card: Card, category: Category): { pct: number; note?: string } {
-  let best = { pct: card.base, note: undefined as string | undefined };
+export function cardRate(card: Card, category: Category): { pct: number; note?: string; cap?: number } {
+  let best: { pct: number; note?: string; cap?: number } = { pct: card.base };
   for (const r of card.rates) {
-    if (r.on.includes(category) && r.pct > best.pct) best = { pct: r.pct, note: r.note };
+    if (r.on.includes(category) && r.pct > best.pct) best = { pct: r.pct, note: r.note, cap: r.cap };
   }
   return best;
+}
+
+/** What a card pays on one purchase, with the part over its spending cap earning the base rate. */
+export function cardReward(card: Card, category: Category, price: number): { pct: number; dollars: number; note?: string } {
+  const { pct, note, cap } = cardRate(card, category);
+  if (!cap || price <= cap) return { pct, dollars: cents((price * pct) / 100), note };
+  const dollars = cents((cap * pct + (price - cap) * card.base) / 100);
+  // The rate shown is the one this purchase really earns, so it always matches the dollars.
+  return { pct: cents((dollars / price) * 100), dollars, note: `${pct}% on the first $${cap.toLocaleString("en-US")}, then ${card.base}%` };
 }
 
 /**
@@ -31,8 +40,8 @@ export function bestCard(price: number, category: Category, cardIds?: string[], 
   const pool = allCards.filter((c) => cardIds.includes(c.id) && !refuses.includes(c.issuer));
   let pick: CardPick | null = null;
   for (const card of pool) {
-    const { pct, note } = cardRate(card, category);
-    if (!pick || pct > pick.pct) pick = { card, pct, dollars: cents((price * pct) / 100), note };
+    const reward = cardReward(card, category, price);
+    if (!pick || reward.dollars > pick.dollars) pick = { card, ...reward };
   }
   return pick;
 }

@@ -31,8 +31,8 @@ npm test                     # stacking math and the AI number check
 ## Before launch
 
 - Rates were checked Dec 23, 2026: cards on issuer pages, stores on rakuten.com.
-- Recheck Rakuten weekly: open each link in `data/stores.ts`, copy the rate and terms (`RAKUTEN_RULES`), move `RAKUTEN_CHECKED`. After 7 days those lines read "Estimate" again.
+- Recheck Rakuten every 2 days: open each link in `data/stores.ts`, copy the rate and terms (`RAKUTEN_RULES`), move `RAKUTEN_CHECKED`. After 7 days those lines read "Estimate" again.
 - Recheck cards every 3 months in `data/cards.ts` and move `CARDS_CHECKED`.
-- Rates change, so repeat the Rakuten check weekly.
+- Rates change, so repeat the Rakuten check every 2 days.
 
 Not financial advice. Rates and prices change; always confirm before you buy.

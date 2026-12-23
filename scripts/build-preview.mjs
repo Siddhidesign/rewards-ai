@@ -1,14 +1,35 @@
 // Builds a single-file preview of the site (sample prices, no server) into preview-dist/index.html.
 // `node scripts/build-preview.mjs stores` builds the store list and store pages instead.
 import { build } from "esbuild";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
 
-const which = process.argv[2] === "stores"
-  ? { entry: "preview/stores.tsx", out: "preview-dist/stores.html", title: "Rewards store pages preview",
-      search: "A preview of a store list and a page for each store on a cash back website. Find a store, see what Rakuten pays there, which products earn nothing and the best credit card to use." }
-  : { entry: "preview/entry.tsx", out: "preview-dist/index.html", title: "Rewards website preview",
-      search: "A preview of a website that shows the real price of a product. Search a product and see each store's price with Rakuten cash back and the best credit card stacked into one number, plus steps to get it. Uses sample prices. Like a price comparison or cashback finder." };
+// `node scripts/build-preview.mjs site` builds the whole site as linked pages into preview-dist/site.
+const TOOL = { entry: "preview/entry.tsx", out: "preview-dist/index.html", title: "Rewards website preview",
+  search: "A preview of a website that shows the real price of a product. Search a product and see each store's price with Rakuten cash back and the best credit card stacked into one number, plus steps to get it. Uses sample prices. Like a price comparison or cashback finder." };
+const STORES = { entry: "preview/stores.tsx", out: "preview-dist/stores.html", title: "Rewards store pages preview",
+  search: "A preview of a store list and a page for each store on a cash back website. Find a store, see what Rakuten pays there, which products earn nothing and the best credit card to use." };
+const SITE = "preview-dist/site/";
+const PAGES = [
+  { ...TOOL, out: SITE + "app.html" },
+  { ...STORES, out: SITE + "stores.html" },
+  { entry: "preview/plain.tsx", out: SITE + "privacy.html", title: "Privacy | Rewards", search: "Privacy page of the Rewards preview" },
+];
 
+/** Points the site's own addresses at the preview's files. */
+const relink = (html) => html
+  .replaceAll('"/home/', '"')
+  .replaceAll("'/home/", "'")
+  .replaceAll('href="/icon.svg"', 'href="icon.svg"')
+  .replaceAll('"/app?', '"app.html?')
+  .replaceAll('"/app"', '"app.html"')
+  .replaceAll('"/stores"', '"stores.html"')
+  .replaceAll('"/privacy"', '"privacy.html"')
+  .replaceAll('"/#how"', '"index.html#how"')
+  .replaceAll('href="/"', 'href="index.html"')
+  .replaceAll('href:"/"', 'href:"index.html"');
+
+async function page(which, links = (h) => h) {
 const js = await build({
   entryPoints: [which.entry],
   bundle: true, minify: true, write: false, format: "iife", jsx: "automatic",
@@ -25,6 +46,17 @@ const html = `<!DOCTYPE html>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap">
 <style>${css}</style></head>
 <body><div id="root"></div><script>${code}</script></body></html>`;
-mkdirSync("preview-dist", { recursive: true });
-writeFileSync(which.out, html);
+mkdirSync(dirname(which.out), { recursive: true });
+writeFileSync(which.out, links(html));
 console.log(which.out, Math.round(html.length / 1024), "KB");
+}
+
+if (process.argv[2] === "site") {
+  await Promise.all(PAGES.map((p) => page(p, relink)));
+  for (const f of ["home.css", "base.css", "tokens.css", "home.js", "hero3d.js"]) writeFileSync(SITE + f, relink(readFileSync(`public/home/${f}`, "utf8")));
+  cpSync("public/home/img", SITE + "img", { recursive: true });
+  cpSync("app/icon.svg", SITE + "icon.svg");
+  writeFileSync(SITE + "index.html", relink(readFileSync("public/home/index.html", "utf8")));
+} else {
+  await page(process.argv[2] === "stores" ? STORES : TOOL);
+}

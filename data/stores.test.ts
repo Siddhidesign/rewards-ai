@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stores, storeTerms } from "@/data/stores";
+import { RAKUTEN_CHECKED, rakutenRate, stores, storeTerms } from "@/data/stores";
 import { rankCards } from "@/lib/stack";
 
 const get = (id: string) => stores.find((s) => s.id === id)!;
@@ -45,5 +45,20 @@ describe("rankCards", () => {
     const has = (owned: string[]) => rankCards("drugstore", [], owned).some((c) => c.card.id === "citi-custom-cash");
     expect(has([])).toBe(false);
     expect(has(["citi-custom-cash"])).toBe(true);
+  });
+});
+
+describe("boosted rates", () => {
+  const old = new Date(Date.parse(RAKUTEN_CHECKED) + 9 * 864e5);
+  const now = new Date(Date.parse(RAKUTEN_CHECKED) + 864e5);
+  it("fall back to the usual rate once the check is old", () => {
+    expect(rakutenRate(get("macys"), "Coat", now).pct).toBe(7);
+    expect(rakutenRate(get("macys"), "Coat", old).pct).toBe(2);
+    expect(rakutenRate(get("macys"), "Coat", old).note).toContain("usual 2%");
+    expect(storeTerms(get("macys"), old)).toMatchObject({ pct: 2, was: undefined });
+  });
+  it("read Macs, watches and TVs correctly", () => {
+    expect(rakutenRate(get("apple"), "Apple Watch Series 11 with Sport Band", now).pct).toBe(0);
+    expect(rakutenRate(get("macys"), "Samsung 65\" Class QLED 4K", now).pct).toBe(1.5);
   });
 });

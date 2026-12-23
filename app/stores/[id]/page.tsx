@@ -7,6 +7,7 @@ import { stores, storeTerms } from "@/data/stores";
 type Props = { params: Promise<{ id: string }> };
 
 /** Every store page is built ahead of time; any other address is a 404. */
+export const revalidate = 3600;
 export const dynamicParams = false;
 export const generateStaticParams = () => stores.map(({ id }) => ({ id }));
 

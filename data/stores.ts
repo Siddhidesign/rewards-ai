@@ -1,3 +1,4 @@
+import { checkStatus } from "@/lib/fresh";
 import type { Store } from "@/lib/types";
 
 /**
@@ -65,12 +66,12 @@ const list: Store[] = [
 
 /** Logo tile colours; letters stand in for logos until real ones are licensed. */
 const BRANDS: Record<string, [string, string, string]> = {
-  amazon: ["#131921", "#ff9900", "a"], walmart: ["#0071dc", "#ffc220", "W"], target: ["#cc0000", "#ffffff", "◎"],
-  bestbuy: ["#0046be", "#fff200", "BB"], costco: ["#e31837", "#ffffff", "C"], apple: ["#1d1d1f", "#ffffff", ""],
+  amazon: ["#131921", "#ff9900", "a"], walmart: ["#0071dc", "#ffc220", "W"], target: ["#cc0000", "#ffffff", "T"],
+  bestbuy: ["#0046be", "#fff200", "BB"], costco: ["#e31837", "#ffffff", "C"], apple: ["#1d1d1f", "#ffffff", "A"],
   ebay: ["#ffffff", "#e53238", "e"], samsung: ["#1428a0", "#ffffff", "S"], dell: ["#007db8", "#ffffff", "D"],
   hp: ["#0096d6", "#ffffff", "hp"], lenovo: ["#e2231a", "#ffffff", "L"], microsoft: ["#2f2f2f", "#ffffff", "M"],
-  newegg: ["#ff6600", "#ffffff", "n"], bhphoto: ["#222222", "#ffffff", "B&H"], macys: ["#e21a2c", "#ffffff", "★"],
-  nordstrom: ["#000000", "#ffffff", "N"], kohls: ["#6d0e3e", "#ffffff", "K"], nike: ["#111111", "#ffffff", "✓"],
+  newegg: ["#ff6600", "#ffffff", "n"], bhphoto: ["#222222", "#ffffff", "B&H"], macys: ["#e21a2c", "#ffffff", "M"],
+  nordstrom: ["#000000", "#ffffff", "N"], kohls: ["#6d0e3e", "#ffffff", "K"], nike: ["#111111", "#ffffff", "N"],
   adidas: ["#000000", "#ffffff", "a"], sephora: ["#000000", "#ffffff", "S"], ulta: ["#f26b3a", "#ffffff", "U"],
   wayfair: ["#7f187f", "#ffffff", "W"], homedepot: ["#f96302", "#ffffff", "HD"], lowes: ["#004990", "#ffffff", "L"],
   walgreens: ["#e31837", "#ffffff", "W"], cvs: ["#cc0000", "#ffffff", "CVS"], oldnavy: ["#003764", "#ffffff", "ON"],
@@ -108,7 +109,7 @@ const APPLE = /\b(apple(?! (cider|juice|pie|sauce))|airpods?|iphones?|ipads?|mac
 const BEATS = /\bbeats\b/i;
 const COMPUTER = /\b(laptops?|desktops?|notebook pc|gaming pc|all-in-one pc)\b(?! (bag|sleeve|stand|backpack|case|desk))/i;
 const CONSOLE = /\bconsole\b|^(sony )?(playstation ?5|ps5)\b(?!.*(controller|headset|game\b))|^(microsoft )?xbox series\b(?!.*(controller|headset|game\b))|^nintendo switch\b(?!.*(controller|joy-con|case|game\b))/i;
-const ELECTRONICS = /\b(headphones?|earbuds?|earphones?|speakers?|sound ?bars?|tvs?|televisions?|laptops?|tablets?|chromebooks?|(smart)?phones?|cameras?|consoles?|monitors?|printers?|routers?|smart ?watch(es)?|kindle|echo (dot|show|pop)|drones?|projectors?|ssd|playstation|ps5|xbox|nintendo)\b/i;
+const ELECTRONICS = /\b(headphones?|earbuds?|earphones?|speakers?|sound ?bars?|tvs?|televisions?|laptops?|tablets?|chromebooks?|(smart)?phones?|cameras?|consoles?|monitors?|printers?|routers?|smart ?watch(es)?|kindle|[oq]led|echo (dot|show|pop)|drones?|projectors?|ssd|playstation|ps5|xbox|nintendo)\b/i;
 const FURNITURE = /\b(mattress(es)?|sofas?|couch(es)?|sectionals?|recliners?|dressers?|nightstands?|bed frames?|dining tables?|coffee tables?|bookcases?|armchairs?)\b/i;
 const GUNS: RakutenRule = { match: /\b(rifles?|pistols?|shotguns?|handguns?|firearms?|ammo|ammunition)\b/i, pct: 0, note: "Rakuten pays nothing on firearms and ammunition.", what: "firearms and ammunition" };
 const none = (match: RegExp, what: string, store: string, label = what): RakutenRule => ({ match, pct: 0, note: `Rakuten pays nothing on ${what} at ${store}.`, what: label });
@@ -134,10 +135,12 @@ const RAKUTEN_RULES: Record<string, { rules: RakutenRule[]; otherwise?: { pct: n
   },
   apple: {
     rules: [
+      // "Apple Watch with Sport Band" is a watch, not a band.
+      none(/^(apple )?(watch (series|ultra|se)|macbook|imac|mac (mini|studio|pro))\b(?!.*\brefurbished)/i, "Macs and Apple Watch", "Apple"),
       none(/\b(airpods?|homepods?|apple tv|vision pro)\b/i, "this product", "Apple", "AirPods, HomePod, Apple TV and Vision Pro"),
       { match: /\b(airtags?|refurbished|watch band|sport band|sport loop|solo loop|milanese loop|cases?|folio|magic (mouse|keyboard|trackpad)|smart keyboard|beats|applecare|magsafe charger|power adapter|cables?|apple pencil)\b/i, pct: 2, note: "Rakuten pays 2% on accessories, Beats and refurbished items at Apple.", what: "accessories, Beats and refurbished items" },
     ],
-    otherwise: { pct: 0, note: "Rakuten pays 2% on accessories at Apple, but nothing on iPhone, iPad, Mac, Watch or AirPods.", what: "iPhone, iPad, Mac and Apple Watch" },
+    otherwise: { pct: 0, note: "Rakuten pays 2% on accessories at Apple, but nothing on iPhone, iPad, Mac, Watch or AirPods.", what: "iPhone and iPad" },
   },
   ebay: { rules: [none(APPLE, "Apple products", "eBay"), none(ELECTRONICS, "electronics", "eBay"), none(/\b(books?|dvds?|blu-ray|vinyl|video games?|guitars?)\b/i, "books, music, movies and games", "eBay")] },
   samsung: { rules: [
@@ -182,16 +185,25 @@ const RAKUTEN_RULES: Record<string, { rules: RakutenRule[]; otherwise?: { pct: n
   academy: { rules: [GUNS] }, basspro: { rules: [GUNS] }, cabelas: { rules: [GUNS] }, scheels: { rules: [GUNS] },
 };
 
+const BOOST = /boosted from ([\d.]+)% for now\.?\s*/i;
+
+/** Boosts end without notice, so once our check is old we count the usual rate instead. */
+function settle(pct: number, note: string | undefined, now: Date): { pct: number; note?: string } {
+  const usual = note?.match(BOOST)?.[1];
+  if (!usual || checkStatus(RAKUTEN_CHECKED, RAKUTEN_FRESH_DAYS, now) === "verified") return { pct, note };
+  return { pct: Number(usual), note: `Rakuten paid ${pct}% when we last checked. We count the usual ${usual}% until we check again.` };
+}
+
 /** What Rakuten pays on one product at one store, with the reason when it differs from the store rate. */
-export function rakutenRate(store: Store, title: string): { pct: number; note?: string } {
+export function rakutenRate(store: Store, title: string, now = new Date()): { pct: number; note?: string } {
   if (store.rakutenPct === 0) return { pct: 0, note: "Rakuten pays no cash back at this store." };
   // "Case for iPhone 16" is not an Apple product: judge the item, not what it fits.
   const item = title.replace(/\b(for|fits|compatible with)\s+(the\s+|your\s+)?(apple|iphone|ipad|airpods?|macbook|ps5|playstation|xbox|nintendo|laptops?|tvs?)\b.*$/i, "").trim() || title;
   if (GIFT_CARD.match.test(item)) return { pct: 0, note: GIFT_CARD.note };
   const limits = RAKUTEN_RULES[store.id];
   const hit = limits?.rules.find((rule) => rule.match.test(item));
-  if (hit) return { pct: hit.pct, note: hit.note };
-  return limits?.otherwise ?? { pct: store.rakutenPct, note: store.rakutenNote };
+  if (hit) return settle(hit.pct, hit.note, now);
+  return limits?.otherwise ?? settle(store.rakutenPct, store.rakutenNote, now);
 }
 
 export interface StoreTerms {
@@ -209,20 +221,20 @@ export interface StoreTerms {
   note?: string;
 }
 
-const BOOST = /Boosted from ([\d.]+)% for now\.\s*/;
-
 /** A store's whole Rakuten deal for its page. Same rules as rakutenRate, so the two cannot disagree. */
-export function storeTerms(store: Store): StoreTerms {
+export function storeTerms(store: Store, now = new Date()): StoreTerms {
   if (store.rakutenPct === 0) return { pct: 0, someOnly: false, rates: [], nothing: [] };
   const limits = RAKUTEN_RULES[store.id];
   const rules = limits?.rules ?? [];
   const otherwise = limits?.otherwise;
   const boost = store.rakutenNote?.match(BOOST);
+  const base = settle(store.rakutenPct, store.rakutenNote, now);
+  const boosted = base.pct === store.rakutenPct;
   return {
-    pct: store.rakutenPct,
-    was: boost ? Number(boost[1]) : undefined,
+    pct: base.pct,
+    was: boost && boosted ? Number(boost[1]) : undefined,
     someOnly: otherwise?.pct === 0,
-    rates: rules.filter((x) => x.pct > 0).map(({ what, pct }) => ({ what, pct })).sort((a, b) => b.pct - a.pct),
+    rates: rules.filter((x) => x.pct > 0).map(({ what, pct, note }) => ({ what, pct: settle(pct, note, now).pct })).sort((a, b) => b.pct - a.pct),
     nothing: [...rules.filter((x) => x.pct === 0).map((x) => x.what), ...(otherwise?.pct === 0 ? [otherwise.what] : []), GIFT_CARD.what],
     note: store.rakutenNote?.replace(BOOST, "") || undefined,
   };

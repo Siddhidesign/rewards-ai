@@ -29,6 +29,7 @@ function Preview() {
     <div
       onClickCapture={(e) => {
         const href = (e.target as Element).closest("a")?.getAttribute("href");
+        if (href === "stores.html") { e.preventDefault(); location.hash = "all"; }
         if (!href?.startsWith("/")) return;
         e.preventDefault();
         if (href.startsWith("/stores")) location.hash = href.split("/")[2] ?? "all";

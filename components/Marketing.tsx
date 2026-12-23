@@ -6,7 +6,7 @@ import { findStore } from "@/data/stores";
 import { demoOffers } from "@/lib/demo";
 import { templateExplanation } from "@/lib/explain";
 import { buildResponse } from "@/lib/respond";
-import { cardRate } from "@/lib/stack";
+import { rankOffers, cardRate } from "@/lib/stack";
 import type { Explanation } from "@/lib/types";
 import { ChecksPanel } from "./Checks";
 import { Receipt } from "./Receipt";
@@ -24,11 +24,11 @@ function useSample() {
     const data = buildResponse({
       query: "Bose QuietComfort",
       offers: demoOffers("bose quietcomfort"),
-      cardIds: SAMPLE_CARDS,
       mode: "demo",
       fetchedAt: new Date(Date.now() - 4 * 60e3),
       priceSourceName: "Sample prices",
     });
+    data.results = rankOffers(demoOffers("bose quietcomfort"), SAMPLE_CARDS);
     const best = data.results[0];
     const note: Explanation = { text: templateExplanation(best), source: "ai", check: { checked: 3, invented: [] } };
     return { data, best, note };

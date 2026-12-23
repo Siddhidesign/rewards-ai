@@ -42,7 +42,7 @@ export function StoreStack({ store, terms }: { store: Store; terms: StoreTerms }
         <span>{best.card.name}</span>
       </div>
       <div className="sp-tile dark">
-        <span className="sp-tile-top"><span>A {money(ORDER).replace(".00", "")} order really costs</span></span>
+        <span className="sp-tile-top"><span>A {money(ORDER).replace(".00", "")} order, after rewards</span></span>
         <b className="num">{money(ORDER - saved)}</b>
         <span>{terms.pct ? (terms.someOnly ? "If the product earns, using both" : "Using both") : "Using the card"}</span>
       </div>

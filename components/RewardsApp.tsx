@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Card, Explanation, SearchResponse, StackedOffer } from "@/lib/types";
+import { templateExplanation } from "@/lib/explain";
+import { rankOffers } from "@/lib/stack";
 import { ChecksPanel, WorkingLog } from "./Checks";
 import { Receipt } from "./Receipt";
+import { DISCLAIMER, FooterLinks } from "./SiteFrame";
 import { CardArt, Check, Logo, money, SearchIcon, StoreLogo, timeAgo } from "./parts";
 
 /** Titles for errors the server names with a code; anything else reads as the price source being down. */
@@ -11,11 +14,12 @@ const ERROR_TITLES: Record<string, string> = {
   link: "We can't read that link yet",
   quota: "Live prices are paused for this month",
   visitor_limit: "That's today's limit for new products",
+  daily_limit: "Today's live price checks are used up",
   no_prices: "Live prices are off right now",
 };
 
 export interface Api {
-  search(q: string, cardIds: string[]): Promise<SearchResponse>;
+  search(q: string): Promise<SearchResponse>;
   explain(s: StackedOffer): Promise<Explanation>;
 }
 
@@ -58,7 +62,9 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
   const [query, setQuery] = useState("");
   const [myCards, setMyCards] = useState<string[]>([]);
   const [tally, setTally] = useState<Tally>({ found: 0, smartBuys: 0, queries: [] });
-  const [data, setData] = useState<SearchResponse | null>(null);
+  const [found, setFound] = useState<SearchResponse | null>(null);
+  // Cards are matched to offers here, in the browser, so the list a visitor picks never leaves it.
+  const data = useMemo(() => found && { ...found, results: rankOffers(found.results.map((r) => r.offer), myCards) }, [found, myCards]);
   const [note, setNote] = useState<Explanation | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>();
@@ -91,12 +97,12 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
     requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     const started = Date.now();
     try {
-      const body = await api.search(term, cardIds);
+      const body = await api.search(term);
       // Keep the working log up long enough to read; the first feedback is instant.
       const wait = Math.max(0, 1500 - (Date.now() - started));
       await new Promise((r) => setTimeout(r, wait));
-      setData(body);
-      const best = body.results[0];
+      setFound(body);
+      const best = rankOffers(body.results.map((r) => r.offer), cardIds)[0];
       if (best) {
         api
           .explain(best)
@@ -110,7 +116,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
         }
       }
     } catch (e) {
-      setData(null);
+      setFound(null);
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setErrorCode((e as { code?: string }).code);
     } finally {
@@ -129,11 +135,13 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
     const next = myCards.includes(id) ? myCards.filter((c) => c !== id) : [...myCards, id];
     setMyCards(next);
     save(CARDS_KEY, next);
-    if (data) void search(data.query, next);
+    // The receipt updates in place. Its note is rebuilt from the numbers; the AI only writes one per search.
+    const best = found && rankOffers(found.results.map((r) => r.offer), next)[0];
+    if (best) setNote({ text: templateExplanation(best), source: "template", check: { checked: 0, invented: [], reason: "You changed your cards" } });
   }
 
   function home() {
-    setData(null);
+    setFound(null);
     setError(null);
     setQuery("");
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -157,12 +165,14 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
         </div>
       </header>
 
+      <main>
+
       <section className={`hero band${inResults ? " compact" : ""}`}>
         <div className="hero-inner">
           {!inResults && (
             <>
               <h1 className="app-h1">What are you buying?</h1>
-              <p className="lede">Type a product. You will get the real price after the store sale, Rakuten cash back and your card.</p>
+              <p className="lede">Type a product. See what it costs after the store sale, Rakuten cash back and your card.</p>
             </>
           )}
           <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); void search(query); }}>
@@ -206,7 +216,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
               tone="bad"
               title={ERROR_TITLES[errorCode ?? ""] ?? "The price source did not answer"}
               body={errorCode && ERROR_TITLES[errorCode] ? error : `${error} We would rather show nothing than an old or made-up price.`}
-              actions={errorCode === "quota" || errorCode === "visitor_limit" || errorCode === "no_prices" ? undefined : <button className="btn primary" onClick={() => void search(query)}>Try again</button>}
+              actions={errorCode === "quota" || errorCode === "visitor_limit" || errorCode === "daily_limit" || errorCode === "no_prices" ? undefined : <button className="btn primary" onClick={() => void search(query)}>Try again</button>}
             />
           )}
 
@@ -282,13 +292,12 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
           )}
         </section>
       )}
-
+      </main>
 
       <footer className="band footer">
         <div className="brand small"><Logo /> Rewards</div>
         <p>
-          A guide for before you buy. Prices, cash back and card rates change often, so confirm with the store, Rakuten and your card
-          issuer. Not financial advice. Your card picks and savings tally stay in this browser.
+          {DISCLAIMER} Your card list and savings tally stay in this browser. <FooterLinks />
         </p>
       </footer>
     </>

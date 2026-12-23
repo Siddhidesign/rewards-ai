@@ -16,14 +16,13 @@ let scenario: Scenario = "normal";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const api: Api = {
-  async search(q, cardIds) {
+  async search(q) {
     await wait(scenario === "slow" ? 60000 : 450);
     if (scenario === "down") throw new Error("The price source did not answer, so we have no prices to show. Nothing was guessed.");
     const fetchedAt = new Date(Date.now() - (scenario === "stale" ? 7 * 3600e3 : 4 * 60e3));
     return buildResponse({
       query: q,
       offers: demoOffers(q),
-      cardIds,
       mode: "demo",
       fetchedAt,
       priceSourceName: "Sample prices (Google Shopping on the live site)",
