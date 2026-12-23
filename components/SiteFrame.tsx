@@ -1,7 +1,8 @@
 import { Logo } from "./parts";
 
-/** Where to report a wrong price or ask about privacy. */
-export const CONTACT = "https://github.com/siddhidesign/rewards-ai/issues";
+/** The public inbox. The home page footer (public/home/index.html) has it too. */
+export const EMAIL = "therewards.ai@gmail.com";
+export const REPORT_PRICE = `mailto:${EMAIL}?subject=Wrong%20price`;
 
 export const DISCLAIMER =
   "A guide for before you buy. Prices, cash back and card rates change often, so confirm with the store, Rakuten and your card issuer. Prices are before tax and shipping. Not financial advice. Rewards is not affiliated with Rakuten, these stores or any card issuer.";
@@ -11,7 +12,8 @@ export function FooterLinks() {
     <span className="footer-links">
       <a href="/stores">Stores</a>
       <a href="/privacy">Privacy</a>
-      <a href={CONTACT} target="_blank" rel="noopener noreferrer">Report a wrong price</a>
+      <a href={REPORT_PRICE}>Report a wrong price</a>
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
     </span>
   );
 }
