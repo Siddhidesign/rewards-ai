@@ -94,23 +94,30 @@ export function findStore(sourceName: string): Store | null {
 }
 
 /** A product rule from a store's Rakuten terms. The first match wins. */
-interface RakutenRule { match: RegExp; pct: number; note: string }
+interface RakutenRule {
+  match: RegExp;
+  pct: number;
+  /** The sentence on a product's receipt line. */
+  note: string;
+  /** The same products as a short label, for the store page. */
+  what: string;
+}
 
-const GIFT_CARD: RakutenRule = { match: /\bgift ?cards?\b/i, pct: 0, note: "Rakuten pays nothing on gift cards." };
+const GIFT_CARD: RakutenRule = { match: /\bgift ?cards?\b/i, pct: 0, note: "Rakuten pays nothing on gift cards.", what: "gift cards" };
 const APPLE = /\b(apple(?! (cider|juice|pie|sauce))|airpods?|iphones?|ipads?|macbooks?|imacs?|homepods?|airtags?)\b/i;
 const BEATS = /\bbeats\b/i;
 const COMPUTER = /\b(laptops?|desktops?|notebook pc|gaming pc|all-in-one pc)\b(?! (bag|sleeve|stand|backpack|case|desk))/i;
 const CONSOLE = /\bconsole\b|^(sony )?(playstation ?5|ps5)\b(?!.*(controller|headset|game\b))|^(microsoft )?xbox series\b(?!.*(controller|headset|game\b))|^nintendo switch\b(?!.*(controller|joy-con|case|game\b))/i;
 const ELECTRONICS = /\b(headphones?|earbuds?|earphones?|speakers?|sound ?bars?|tvs?|televisions?|laptops?|tablets?|chromebooks?|(smart)?phones?|cameras?|consoles?|monitors?|printers?|routers?|smart ?watch(es)?|kindle|echo (dot|show|pop)|drones?|projectors?|ssd|playstation|ps5|xbox|nintendo)\b/i;
 const FURNITURE = /\b(mattress(es)?|sofas?|couch(es)?|sectionals?|recliners?|dressers?|nightstands?|bed frames?|dining tables?|coffee tables?|bookcases?|armchairs?)\b/i;
-const GUNS: RakutenRule = { match: /\b(rifles?|pistols?|shotguns?|handguns?|firearms?|ammo|ammunition)\b/i, pct: 0, note: "Rakuten pays nothing on firearms and ammunition." };
-const none = (match: RegExp, what: string, store: string): RakutenRule => ({ match, pct: 0, note: `Rakuten pays nothing on ${what} at ${store}.` });
+const GUNS: RakutenRule = { match: /\b(rifles?|pistols?|shotguns?|handguns?|firearms?|ammo|ammunition)\b/i, pct: 0, note: "Rakuten pays nothing on firearms and ammunition.", what: "firearms and ammunition" };
+const none = (match: RegExp, what: string, store: string, label = what): RakutenRule => ({ match, pct: 0, note: `Rakuten pays nothing on ${what} at ${store}.`, what: label });
 
 /** Limits copied from each store's Rakuten page. `otherwise` replaces the store rate when nothing matches. */
-const RAKUTEN_RULES: Record<string, { rules: RakutenRule[]; otherwise?: { pct: number; note: string } }> = {
+const RAKUTEN_RULES: Record<string, { rules: RakutenRule[]; otherwise?: { pct: number; note: string; what: string } }> = {
   bestbuy: { rules: [
     none(APPLE, "Apple products", "Best Buy"), none(BEATS, "Beats", "Best Buy"), none(CONSOLE, "game consoles", "Best Buy"),
-    { match: COMPUTER, pct: 0, note: "Rakuten skips most laptops and desktops at Best Buy. Some brands earn 1% or more, so check." },
+    { match: COMPUTER, pct: 0, note: "Rakuten skips most laptops and desktops at Best Buy. Some brands earn 1% or more, so check.", what: "most laptops and desktops" },
     none(/\b(routers?|modems?|mesh wi-?fi|range extenders?)\b/i, "Wi-Fi gear", "Best Buy"),
     none(/^(?!.*\b(ring|blink)\b).*\bsecurity cam(era)?s?\b/i, "most security cameras", "Best Buy"),
     none(/\b(drills?|impact drivers?|guitars?|ukuleles?|digital pianos?)\b/i, "tools and instruments", "Best Buy"),
@@ -120,50 +127,50 @@ const RAKUTEN_RULES: Record<string, { rules: RakutenRule[]; otherwise?: { pct: n
       none(APPLE, "Apple products", "Target"),
       none(/\b(vacuums?|blenders?|mixers?|air fryers?|coffee ?makers?|espresso|ice cream makers?|toasters?|heaters?|humidifiers?|legos?|toys?|dolls?|puzzles?|games?|diapers?|wipes|formula|detergent|paper towels?|books?|bikes?|bicycles?|tennis|baby (lotion|wash|shampoo|oil|powder))\b/i, "appliances, toys, books, sports gear and household basics", "Target"),
       none(ELECTRONICS, "electronics", "Target"),
-      { match: /\b(dress(es)?|t-?shirts?|shirts?|tees?|jeans|pants|leggings|shorts|skirts?|sweaters?|hoodies?|sweatshirts?|jackets?|coats?|socks|underwear|bras?|pajamas?|sneakers?|shoes?|boots?|sandals?|slippers?|handbags?|purses?|wallets?|belts?|hats?|beanies?|scarf|scarves|gloves|necklaces?|earrings?|bracelets?|strollers?|car seats?|cribs?|bassinets?|high chairs?|chairs?|tables?|desks?|cookware|skillets?|fry(ing)? pans?|saucepans?|dutch ovens?|bakeware|knife sets?|tumblers?|water bottles?|dinnerware|glassware|mugs?|lamps?|rugs?|curtains?|pillows?|blankets?|comforters?|duvets?|quilts?|sheet sets?|towels?|vases?|mirrors?|wall art|candles?|moisturi[sz](er|ers|ing)|cleansers?|serums?|lotions?|sunscreen|shampoos?|conditioners?|mascara|lipsticks?|perfumes?|cologne|deodorants?)\b/i, pct: 1, note: "Rakuten pays 1% on this kind of item at Target. Drive Up orders earn nothing." },
-      { match: FURNITURE, pct: 1, note: "Rakuten pays 1% on furniture at Target." },
+      { match: /\b(dress(es)?|t-?shirts?|shirts?|tees?|jeans|pants|leggings|shorts|skirts?|sweaters?|hoodies?|sweatshirts?|jackets?|coats?|socks|underwear|bras?|pajamas?|sneakers?|shoes?|boots?|sandals?|slippers?|handbags?|purses?|wallets?|belts?|hats?|beanies?|scarf|scarves|gloves|necklaces?|earrings?|bracelets?|strollers?|car seats?|cribs?|bassinets?|high chairs?|chairs?|tables?|desks?|cookware|skillets?|fry(ing)? pans?|saucepans?|dutch ovens?|bakeware|knife sets?|tumblers?|water bottles?|dinnerware|glassware|mugs?|lamps?|rugs?|curtains?|pillows?|blankets?|comforters?|duvets?|quilts?|sheet sets?|towels?|vases?|mirrors?|wall art|candles?|moisturi[sz](er|ers|ing)|cleansers?|serums?|lotions?|sunscreen|shampoos?|conditioners?|mascara|lipsticks?|perfumes?|cologne|deodorants?)\b/i, pct: 1, note: "Rakuten pays 1% on this kind of item at Target. Drive Up orders earn nothing.", what: "clothing, home goods, beauty and baby gear" },
+      { match: FURNITURE, pct: 1, note: "Rakuten pays 1% on furniture at Target.", what: "furniture" },
     ],
-    otherwise: { pct: 0, note: "Rakuten pays 1% on only some Target categories, and we could not match this item to one. Check before you buy." },
+    otherwise: { pct: 0, note: "Rakuten pays 1% on only some Target categories, and we could not match this item to one. Check before you buy.", what: "anything outside the categories that earn" },
   },
   apple: {
     rules: [
-      none(/\b(airpods?|homepods?|apple tv|vision pro)\b/i, "this product", "Apple"),
-      { match: /\b(airtags?|refurbished|watch band|sport band|sport loop|solo loop|milanese loop|cases?|folio|magic (mouse|keyboard|trackpad)|smart keyboard|beats|applecare|magsafe charger|power adapter|cables?|apple pencil)\b/i, pct: 2, note: "Rakuten pays 2% on accessories, Beats and refurbished items at Apple." },
+      none(/\b(airpods?|homepods?|apple tv|vision pro)\b/i, "this product", "Apple", "AirPods, HomePod, Apple TV and Vision Pro"),
+      { match: /\b(airtags?|refurbished|watch band|sport band|sport loop|solo loop|milanese loop|cases?|folio|magic (mouse|keyboard|trackpad)|smart keyboard|beats|applecare|magsafe charger|power adapter|cables?|apple pencil)\b/i, pct: 2, note: "Rakuten pays 2% on accessories, Beats and refurbished items at Apple.", what: "accessories, Beats and refurbished items" },
     ],
-    otherwise: { pct: 0, note: "Rakuten pays 2% on accessories at Apple, but nothing on iPhone, iPad, Mac, Watch or AirPods." },
+    otherwise: { pct: 0, note: "Rakuten pays 2% on accessories at Apple, but nothing on iPhone, iPad, Mac, Watch or AirPods.", what: "iPhone, iPad, Mac and Apple Watch" },
   },
   ebay: { rules: [none(APPLE, "Apple products", "eBay"), none(ELECTRONICS, "electronics", "eBay"), none(/\b(books?|dvds?|blu-ray|vinyl|video games?|guitars?)\b/i, "books, music, movies and games", "eBay")] },
   samsung: { rules: [
     none(/\b(ssd|micro ?sd|memory card|flash drive|usb drive)\b/i, "memory", "Samsung"),
-    { match: /\b(tvs?|televisions?|the frame|oled|qled)\b/i, pct: 1, note: "TVs earn 1% at Samsung." },
-    { match: /\b(refrigerators?|washers?|dryers?|dishwashers?|ranges?|microwaves?|ovens?|vacuums?)\b/i, pct: 3, note: "Home appliances earn 3% at Samsung, boosted from 2% for now." },
+    { match: /\b(tvs?|televisions?|the frame|oled|qled)\b/i, pct: 1, note: "TVs earn 1% at Samsung.", what: "TVs" },
+    { match: /\b(refrigerators?|washers?|dryers?|dishwashers?|ranges?|microwaves?|ovens?|vacuums?)\b/i, pct: 3, note: "Home appliances earn 3% at Samsung, boosted from 2% for now.", what: "home appliances (boosted for now)" },
   ] },
   hp: { rules: [
     none(/\b(ink|toner|cartridges?)\b/i, "ink and toner", "HP"),
-    { match: /\b(laptops?|desktops?|omen|envy|pavilion|spectre|omnibook|victus)\b/i, pct: 1, note: "Home laptops and desktops earn 1% at HP." },
+    { match: /\b(laptops?|desktops?|omen|envy|pavilion|spectre|omnibook|victus)\b/i, pct: 1, note: "Home laptops and desktops earn 1% at HP.", what: "home laptops and desktops" },
   ] },
   lenovo: { rules: [none(/\blegion go\b/i, "Legion Go", "Lenovo")] },
   dell: { rules: [none(/\b(refurbished|jbl)\b/i, "refurbished and JBL items", "Dell")] },
   macys: { rules: [
     none(APPLE, "Apple products", "Macy's"),
-    none(/\b(birkenstocks?|bcbg|hugo boss|mango|pandora|marc jacobs|sunglasses|books?)\b/i, "this brand or category", "Macy's"),
-    { match: FURNITURE, pct: 1.5, note: "Furniture and mattresses earn 1.5% at Macy's." },
-    { match: ELECTRONICS, pct: 1.5, note: "Electronics earn 1.5% at Macy's." },
+    none(/\b(birkenstocks?|bcbg|hugo boss|mango|pandora|marc jacobs|sunglasses|books?)\b/i, "this brand or category", "Macy's", "sunglasses, books, and brands like Birkenstock, Pandora and Marc Jacobs"),
+    { match: FURNITURE, pct: 1.5, note: "Furniture and mattresses earn 1.5% at Macy's.", what: "furniture and mattresses" },
+    { match: ELECTRONICS, pct: 1.5, note: "Electronics earn 1.5% at Macy's.", what: "electronics" },
   ] },
   kohls: { rules: [
     none(APPLE, "Apple products", "Kohl's"), none(CONSOLE, "game systems", "Kohl's"),
-    none(/\b(beats|jlab|bissell|crocs|google|nest|amazon|kindle|fire tv|echo (dot|show|pop)|nintendo|playstation|xbox)\b/i, "this brand", "Kohl's"),
+    none(/\b(beats|jlab|bissell|crocs|google|nest|amazon|kindle|fire tv|echo (dot|show|pop)|nintendo|playstation|xbox)\b/i, "this brand", "Kohl's", "Beats, Crocs, Bissell, Google, Amazon devices, Nintendo and PlayStation"),
   ] },
   adidas: { rules: [
     none(/\b(y-3|fear of god|bad bunny|wales bonner|pharrell|edison chen|song for the mute|willy chavarria)\b/i, "collaborations", "adidas"),
-    { match: /\b(samba|gazelle|spezial|evo sl)\b/i, pct: 2, note: "Samba, Gazelle, Spezial and EVO SL earn 2% at adidas." },
+    { match: /\b(samba|gazelle|spezial|evo sl)\b/i, pct: 2, note: "Samba, Gazelle, Spezial and EVO SL earn 2% at adidas.", what: "Samba, Gazelle, Spezial and EVO SL" },
   ] },
   ulta: { rules: [none(/\bdior\b/i, "Dior", "Ulta Beauty")] },
   staples: { rules: [
     none(APPLE, "iPads and Apple computers", "Staples"),
     none(COMPUTER, "computers", "Staples"), none(/\b(tablets?|kindle|e-?readers?)\b|\bhp\b.*\bprinters?\b/i, "tablets, e-readers and HP printers", "Staples"),
-    { match: /\b(ink|toner)\b/i, pct: 2, note: "Ink and toner earn 2% at Staples." },
-    { match: ELECTRONICS, pct: 2, note: "Tech earns 2% at Staples." },
+    { match: /\b(ink|toner)\b/i, pct: 2, note: "Ink and toner earn 2% at Staples.", what: "ink and toner" },
+    { match: ELECTRONICS, pct: 2, note: "Tech earns 2% at Staples.", what: "other tech" },
   ] },
   chewy: { rules: [none(/\b(flea|tick|prescription)\b/i, "prescriptions and flea and tick products", "Chewy")] },
   dyson: { rules: [none(/\b(refurbished|replacement|spare|hushjet mini)\b/i, "parts and refurbished items", "Dyson")] },
@@ -186,3 +193,44 @@ export function rakutenRate(store: Store, title: string): { pct: number; note?: 
   if (hit) return { pct: hit.pct, note: hit.note };
   return limits?.otherwise ?? { pct: store.rakutenPct, note: store.rakutenNote };
 }
+
+export interface StoreTerms {
+  /** The store rate, before product rules. 0 means Rakuten pays nothing here. */
+  pct: number;
+  /** The usual rate, while Rakuten is running a boost. */
+  was?: number;
+  /** True when only the products in `rates` earn, instead of everything not ruled out. */
+  someOnly: boolean;
+  /** Products with their own rate, highest first. */
+  rates: { what: string; pct: number }[];
+  /** Products that earn nothing. */
+  nothing: string[];
+  /** Anything else worth knowing, without the boost sentence that `was` already carries. */
+  note?: string;
+}
+
+const BOOST = /Boosted from ([\d.]+)% for now\.\s*/;
+
+/** A store's whole Rakuten deal for its page. Same rules as rakutenRate, so the two cannot disagree. */
+export function storeTerms(store: Store): StoreTerms {
+  if (store.rakutenPct === 0) return { pct: 0, someOnly: false, rates: [], nothing: [] };
+  const limits = RAKUTEN_RULES[store.id];
+  const rules = limits?.rules ?? [];
+  const otherwise = limits?.otherwise;
+  const boost = store.rakutenNote?.match(BOOST);
+  return {
+    pct: store.rakutenPct,
+    was: boost ? Number(boost[1]) : undefined,
+    someOnly: otherwise?.pct === 0,
+    rates: rules.filter((x) => x.pct > 0).map(({ what, pct }) => ({ what, pct })).sort((a, b) => b.pct - a.pct),
+    nothing: [...rules.filter((x) => x.pct === 0).map((x) => x.what), ...(otherwise?.pct === 0 ? [otherwise.what] : []), GIFT_CARD.what],
+    note: store.rakutenNote?.replace(BOOST, "") || undefined,
+  };
+}
+
+/** One line per store for the store list. */
+export const storeRows = () =>
+  stores.map((store) => {
+    const { pct, was, someOnly } = storeTerms(store);
+    return { store, pct, was, someOnly };
+  });

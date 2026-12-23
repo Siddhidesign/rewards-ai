@@ -152,7 +152,8 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
         </a>
         <div className="nav-right">
           <SavingsPill tally={tally} />
-          <a href="/#trust" className="nav-link" onClick={(e) => { if (onHome) { e.preventDefault(); onHome(); } }}>How it works</a>
+          <a href="/stores" className="nav-link keep-sm">Stores</a>
+          <a href="/#how" className="nav-link hide-sm" onClick={(e) => { if (onHome) { e.preventDefault(); onHome(); } }}>How it works</a>
         </div>
       </header>
 

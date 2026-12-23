@@ -38,6 +38,18 @@ export function bestCard(price: number, category: Category, cardIds?: string[], 
 }
 
 /**
+ * Every card a store takes, best rate first. Cards we could not confirm with the issuer are
+ * left out unless the visitor owns them.
+ */
+export function rankCards(category: Category, refuses: string[] = [], owned: string[] = []): { card: Card; pct: number; note?: string }[] {
+  return allCards
+    .filter((c) => !refuses.includes(c.issuer) && (!c.unconfirmed || owned.includes(c.id)))
+    .map((card) => ({ card, ...cardRate(card, category) }))
+    .filter((c) => c.pct > 0)
+    .sort((a, b) => b.pct - a.pct);
+}
+
+/**
  * Stack store price, Rakuten cash back and card rewards into one real price.
  * Rakuten and card rewards both apply to the item price (before tax and shipping).
  * Stores we do not know are treated as general online retail with no Rakuten rate.
