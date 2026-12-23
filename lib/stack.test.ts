@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { bestCard, rankOffers, stackOffer } from "@/lib/stack";
 import { templateExplanation, usesOnlyKnownNumbers } from "@/lib/explain";
+import { checkStatus } from "@/lib/fresh";
 
 describe("stackOffer", () => {
   it("stacks store price, Rakuten and the chosen card into one price", () => {
-    // The v4 design example: Best Buy $199, Rakuten 1% (seed), Freedom Unlimited 1.5%.
+    // The v4 design example: Best Buy $199, Rakuten 1%, Freedom Unlimited 1.5%.
     const s = stackOffer(
-      { title: "AirPods Pro 2", storeName: "Best Buy", price: 199, url: "" },
+      { title: "Bose QuietComfort Headphones", storeName: "Best Buy", price: 199, url: "" },
       ["chase-freedom-unlimited"],
     );
     expect(s.rakuten.pct).toBe(1);
@@ -56,5 +57,58 @@ describe("AI number guardrail", () => {
   });
   it("rejects text with a made-up number", () => {
     expect(usesOnlyKnownNumbers("Save 5% and pay $180.00 today.", s)).toBe(false);
+  });
+});
+
+describe("Rakuten product rules (terms read on rakuten.com, Dec 23, 2026)", () => {
+  const pct = (storeName: string, title: string) => stackOffer({ title, storeName, price: 100, url: "" }).rakuten.pct;
+  it.each([
+    ["Best Buy", "Apple AirPods Pro 3", 0],
+    ["Best Buy", "Bose QuietComfort Headphones", 1],
+    ["Best Buy", "Spigen Case for iPhone 17", 1],
+    ["Best Buy", "Nintendo Switch 2", 0],
+    ["Best Buy", "Nintendo Switch 2 Pro Controller", 1],
+    ["Target", "Apple AirPods Pro 3", 0],
+    ["Target", "Ninja CREAMi Ice Cream Maker", 0],
+    ["Target", "LEGO Star Wars X-Wing", 0],
+    ["Target", "Stanley Quencher H2.0 40oz Tumbler", 1],
+    ["Target", "CeraVe Moisturizing Cream", 1],
+    ["Target", "Something we cannot place", 0],
+    ["Apple", "AirPods Pro 3", 0],
+    ["Apple", "iPhone 17 Pro 256GB", 0],
+    ["Apple", "AirTag 4 pack", 2],
+    ["Macy's", "Levi's 501 Original Fit Jeans", 7],
+    ["Macy's", "Bose QuietComfort Headphones", 1.5],
+    ["Kohl's", "Beats Studio Pro", 0],
+    ["HP", "HP OMEN 16 Laptop", 1],
+    ["Sam's Club", "Tide Pods Laundry Detergent", 0],
+    ["adidas", "Samba OG Shoes", 2],
+    ["The Home Depot", "Dyson V15 Detect", 0],
+    ["CVS", "CVS Gift Card", 0],
+  ])("%s, %s: %s%%", (store, title, want) => {
+    expect(pct(store, title)).toBe(want);
+  });
+  it("gives a reason whenever a rate is cut to zero", () => {
+    expect(stackOffer({ title: "AirPods Pro 3", storeName: "Best Buy", price: 249, url: "" }).rakuten.note).toMatch(/Apple products at Best Buy/);
+  });
+});
+
+describe("cards a store takes", () => {
+  it("never picks Amex or Discover at Costco", () => {
+    const at = (cards: string[]) => stackOffer({ title: "x", storeName: "Costco", price: 100, url: "" }, cards).card;
+    expect(at(["amex-blue-cash-everyday", "chase-freedom-unlimited"])?.card.id).toBe("chase-freedom-unlimited");
+    expect(at(["amex-blue-cash-everyday", "discover-it"])).toBeNull();
+  });
+  it("pays the Costco card's 2% at Costco only", () => {
+    const at = (storeName: string) => stackOffer({ title: "x", storeName, price: 100, url: "" }, ["costco-citi"]).card?.pct;
+    expect(at("Costco")).toBe(2);
+    expect(at("Sam's Club")).toBe(1);
+  });
+});
+
+describe("checkStatus", () => {
+  it("turns verified into estimate once the check is old", () => {
+    expect(checkStatus("2026-12-23", 7, new Date("2026-12-29T12:00:00Z"))).toBe("verified");
+    expect(checkStatus("2026-12-23", 7, new Date("2026-12-31T00:00:01Z"))).toBe("estimate");
   });
 });

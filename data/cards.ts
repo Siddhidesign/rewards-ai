@@ -1,15 +1,15 @@
 import type { Card } from "@/lib/types";
 
 /**
- * Published earn rates for popular US cards.
- * Seed data written Dec 15, 2026 from issuers' public pages as remembered;
- * VERIFY each card against the issuer's site before launch and record the date
- * in CARDS_AS_OF. Points and miles are valued at 1 cent each (conservative).
+ * Published earn rates for popular US cards, each read on the issuer's own page on
+ * CARDS_CHECKED (Citi Custom Cash is the one exception, see `unconfirmed`).
+ * Points and miles are valued at 1 cent each (conservative).
  * Rotating 5% categories are not counted; they show as a caveat.
+ * To refresh: reopen each issuer page, fix what changed, then move the date.
  */
-export const CARDS_AS_OF = "Seed data, not yet verified";
-/** Flip to true once every card has been checked on the issuer's site. */
-export const CARDS_VERIFIED = false;
+export const CARDS_CHECKED = "2026-12-23";
+/** Issuers change rates rarely, so a check counts as current for this long. Then lines read "Estimate". */
+export const CARDS_FRESH_DAYS = 90;
 
 const list: Card[] = [
   { id: "citi-double-cash", name: "Citi Double Cash", issuer: "Citi", base: 2, rates: [], currency: "cash" },
@@ -28,10 +28,11 @@ const list: Card[] = [
     rates: [] },
   { id: "chase-sapphire-reserve", name: "Chase Sapphire Reserve", issuer: "Chase", base: 1, currency: "points", rates: [] },
   { id: "chase-prime-visa", name: "Prime Visa", issuer: "Chase", base: 1, currency: "cash",
-    rates: [{ on: ["amazon"], pct: 5, note: "with a Prime membership" }] },
+    rates: [{ on: ["amazon"], pct: 5, note: "with a Prime membership" }],
+    caveat: "Without Prime it earns 3% at Amazon." },
   { id: "amex-blue-cash-everyday", name: "Blue Cash Everyday", issuer: "American Express", base: 1, currency: "cash",
     rates: [
-      { on: ["online_retail", "amazon", "walmart", "target", "apple", "home_improvement", "drugstore", "costco"], pct: 3, note: "US online purchases, up to $6,000 a year" },
+      { on: ["online_retail", "amazon", "walmart", "target", "apple", "home_improvement", "drugstore", "warehouse"], pct: 3, note: "US online purchases, up to $6,000 a year" },
       { on: ["supermarket"], pct: 3, note: "US supermarkets, up to $6,000 a year" },
     ],
     caveat: "3% applies when you buy online; in-store purchases at most stores earn 1%." },
@@ -43,14 +44,17 @@ const list: Card[] = [
   { id: "citi-custom-cash", name: "Citi Custom Cash", issuer: "Citi", base: 1, currency: "cash",
     rates: [
       { on: ["home_improvement", "drugstore", "supermarket"], pct: 5, note: "if it is your top category this month, up to $500" },
-    ] },
+    ],
+    caveat: "Citi closed this card to new applicants on May 28, 2026. Existing cards still work.",
+    unconfirmed: "Citi no longer lists this card's rates, so this one comes from NerdWallet." },
   { id: "citi-strata-premier", name: "Citi Strata Premier", issuer: "Citi", base: 1, currency: "points",
     rates: [{ on: ["supermarket"], pct: 3 }] },
   { id: "bofa-customized-cash", name: "Bank of America Customized Cash", issuer: "Bank of America", base: 1, currency: "cash",
     rates: [
       { on: ["online_retail", "amazon", "walmart", "target", "apple", "home_improvement", "drugstore"], pct: 3, note: "if online shopping is your chosen category; 3% and 2% tiers share $2,500 a quarter" },
-      { on: ["supermarket", "costco"], pct: 2, note: "grocery and wholesale clubs" },
-    ] },
+      { on: ["supermarket", "costco", "warehouse"], pct: 2, note: "grocery and wholesale clubs, within the same $2,500 a quarter" },
+    ],
+    caveat: "New cards earn 6% in the chosen category for the first year." },
   { id: "cap1-savor", name: "Capital One Savor", issuer: "Capital One", base: 1, currency: "cash",
     rates: [{ on: ["supermarket"], pct: 3, note: "grocery stores, not superstores like Walmart and Target" }] },
   { id: "wf-autograph", name: "Wells Fargo Autograph", issuer: "Wells Fargo", base: 1, rates: [], currency: "points" },
@@ -61,7 +65,7 @@ const list: Card[] = [
     rates: [{ on: ["costco"], pct: 2, note: "at Costco and Costco.com" }] },
   { id: "apple-card", name: "Apple Card", issuer: "Goldman Sachs", base: 1, currency: "cash",
     rates: [{ on: ["apple"], pct: 3, note: "at Apple" }],
-    caveat: "Earns 2% when you pay with Apple Pay." },
+    caveat: "Earns 2% with Apple Pay, and 3% with Apple Pay at Nike and Walgreens." },
 ];
 
 /** Card art by issuer (plain colour fields, no issuer artwork). */

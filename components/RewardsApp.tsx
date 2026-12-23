@@ -319,7 +319,7 @@ export function Others({ best, others }: { best: StackedOffer; others: StackedOf
             <div className="grow">
               <div className="strong">{o.offer.storeName}</div>
               <div className="muted small">
-                {o.card ? o.card.card.name : "Any card"} · {o.rakuten.status === "unknown" ? "Rakuten unknown" : o.rakuten.pct > 0 ? `Rakuten ${o.rakuten.pct}%` : "no Rakuten"}
+                {o.card ? o.card.card.name : "none of your cards work here"} · {o.rakuten.status === "unknown" ? "Rakuten unknown" : o.rakuten.pct > 0 ? `Rakuten ${o.rakuten.pct}%` : "no Rakuten"}
               </div>
             </div>
             <div className="right">

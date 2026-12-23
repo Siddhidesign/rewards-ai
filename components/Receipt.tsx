@@ -41,12 +41,12 @@ export function Receipt(props: {
       id: "rak", label: "Rakuten cash back", pct: `${r.rakuten.pct}%`, amt: r.rakuten.dollars, kind: "minus", conf: r.rakuten.status,
       source: r.rakuten.status === "unknown"
         ? { name: "This store is not in our Rakuten table", note: "We show 0% instead of guessing. Search Rakuten for this store to check.", href: "https://www.rakuten.com", hrefLabel: "Search Rakuten" }
-        : { name: sources.rakuten.name, when: sources.rakuten.asOf, href: r.rakuten.url, hrefLabel: "See live rate on Rakuten", note: [r.store?.rakutenNote, "Rates change often, especially during sales."].filter(Boolean).join(" ") },
+        : { name: sources.rakuten.name, when: sources.rakuten.asOf, href: r.rakuten.url, hrefLabel: "See live rate on Rakuten", note: [r.rakuten.note, "Rates change often, especially during sales."].filter(Boolean).join(" ") },
     });
     if (r.card)
       l.push({
-        id: "card", label: r.card.card.name, pct: `${r.card.pct}%`, amt: r.card.dollars, kind: "minus", conf: sources.cards.status,
-        source: { name: sources.cards.name, when: sources.cards.asOf, note: [r.card.note && `Applies ${r.card.note}.`, r.card.card.currency === "points" ? "Points counted at 1 cent each." : ""].filter(Boolean).join(" ") || undefined },
+        id: "card", label: r.card.card.name, pct: `${r.card.pct}%`, amt: r.card.dollars, kind: "minus", conf: r.card.card.generic || r.card.card.unconfirmed ? "estimate" : sources.cards.status,
+        source: { name: sources.cards.name, when: sources.cards.asOf, note: [r.card.card.generic ? "Many no-fee cards pay a flat 2%. Pick your own cards for an exact rate." : r.card.card.unconfirmed, r.card.note && `Applies ${r.card.note}.`, r.card.card.currency === "points" ? "Points counted at 1 cent each." : ""].filter(Boolean).join(" ") || undefined },
       });
     return l;
   }, [r, sources, was]);
@@ -56,6 +56,7 @@ export function Receipt(props: {
     if (r.rakuten.pct > 0) s.push({ title: "Open the store through Rakuten", sub: `${r.rakuten.pct}% back, ${money(r.rakuten.dollars)}`, href: r.rakuten.url, go: "Open" });
     s.push({ title: `Buy at ${r.offer.storeName}`, sub: r.rakuten.pct > 0 ? "Check out in that same tab" : "The sale price is already on", href: r.offer.url, go: r.rakuten.pct > 0 ? undefined : "Go" });
     if (r.card) s.push({ title: r.card.card.generic ? "Pay with any 2% cash back card" : `Pay with ${r.card.card.name}`, sub: `${r.card.pct}% back, ${money(r.card.dollars)}` });
+    else s.push({ title: `Pay with a card ${r.offer.storeName} takes`, sub: "None of the cards you picked work there" });
     return s;
   }, [r]);
 

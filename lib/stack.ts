@@ -1,5 +1,6 @@
 import { cards as allCards } from "@/data/cards";
-import { findStore, RAKUTEN_VERIFIED } from "@/data/stores";
+import { findStore, RAKUTEN_CHECKED, RAKUTEN_FRESH_DAYS, rakutenRate } from "@/data/stores";
+import { checkStatus } from "@/lib/fresh";
 import type { Card, CardPick, Category, Offer, StackedOffer } from "@/lib/types";
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -21,10 +22,13 @@ export const ANY_CARD: Card = {
   id: "any-2", name: "Any 2% cash back card", issuer: "Many banks", base: 2, rates: [], currency: "cash", art: ["#4a4a4a", "#8a8a8a"], generic: true,
 };
 
-/** Best card for a purchase among the given cards; a plain 2% card if none given. */
-export function bestCard(price: number, category: Category, cardIds?: string[]): CardPick | null {
+/**
+ * Best card for a purchase among the given cards; a plain 2% card if none given.
+ * Cards the store does not take are left out, so the answer can be null.
+ */
+export function bestCard(price: number, category: Category, cardIds?: string[], refuses: string[] = []): CardPick | null {
   if (!cardIds || !cardIds.length) return { card: ANY_CARD, pct: 2, dollars: cents((price * 2) / 100) };
-  const pool = allCards.filter((c) => cardIds.includes(c.id));
+  const pool = allCards.filter((c) => cardIds.includes(c.id) && !refuses.includes(c.issuer));
   let pick: CardPick | null = null;
   for (const card of pool) {
     const { pct, note } = cardRate(card, category);
@@ -41,9 +45,9 @@ export function bestCard(price: number, category: Category, cardIds?: string[]):
 export function stackOffer(offer: Offer, cardIds?: string[]): StackedOffer {
   const store = findStore(offer.storeName);
   const category: Category = store?.category ?? "online_retail";
-  const rakutenPct = store?.rakutenPct ?? 0;
+  const { pct: rakutenPct, note: rakutenNote } = store ? rakutenRate(store, offer.title) : { pct: 0, note: undefined };
   const rakutenDollars = cents((offer.price * rakutenPct) / 100);
-  const card = bestCard(offer.price, category, cardIds);
+  const card = bestCard(offer.price, category, cardIds, store?.refuses);
   const cardDollars = card?.dollars ?? 0;
   const finalPrice = cents(offer.price - rakutenDollars - cardDollars);
   return {
@@ -53,7 +57,8 @@ export function stackOffer(offer: Offer, cardIds?: string[]): StackedOffer {
       pct: rakutenPct,
       dollars: rakutenDollars,
       url: store?.rakutenUrl,
-      status: !store ? "unknown" : RAKUTEN_VERIFIED ? "verified" : "estimate",
+      status: !store ? "unknown" : checkStatus(RAKUTEN_CHECKED, RAKUTEN_FRESH_DAYS),
+      note: rakutenNote,
     },
     card,
     finalPrice,

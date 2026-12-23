@@ -23,6 +23,16 @@ const catalog: { keywords: string[]; offers: Offer[] }[] = [
     ],
   },
   {
+    // The home page's sample: Rakuten pays 1% on headphones like these at Best Buy, so all three savings are real.
+    keywords: ["bose", "quietcomfort"],
+    offers: [
+      { title: "Bose QuietComfort Headphones", storeName: "Best Buy", price: 199, listPrice: 249, url: "https://www.bestbuy.com" },
+      { title: "Bose QuietComfort Headphones", storeName: "Amazon", price: 199.99, listPrice: 249, url: "https://www.amazon.com" },
+      { title: "Bose QuietComfort Headphones", storeName: "Target", price: 209.99, listPrice: 249, url: "https://www.target.com" },
+      { title: "Bose QuietComfort Headphones", storeName: "Walmart", price: 204, listPrice: 249, url: "https://www.walmart.com" },
+    ],
+  },
+  {
     keywords: ["airpods", "airpods pro"],
     offers: [
       { title: "Apple AirPods Pro 2", storeName: "Best Buy", price: 199, listPrice: 249, url: "https://www.bestbuy.com" },
@@ -70,7 +80,7 @@ const catalog: { keywords: string[]; offers: Offer[] }[] = [
   },
 ];
 
-export const DEMO_EXAMPLES = ["AirPods Pro", "Dyson V15", "iPhone", "MacBook Air"];
+export const DEMO_EXAMPLES = ["Bose QuietComfort", "Dyson V15", "iPhone", "MacBook Air"];
 
 /** A vague query ("iphone") gets a question back instead of a guess. */
 export function demoAmbiguity(query: string): string[] | undefined {

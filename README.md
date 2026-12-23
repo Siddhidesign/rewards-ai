@@ -30,8 +30,9 @@ npm test                     # stacking math and the AI number check
 
 ## Before launch
 
-- Verify every card in `data/cards.ts` against the issuer's site and set `CARDS_AS_OF`.
-- Open each Rakuten link in `data/stores.ts`, copy the current base rate and set `RAKUTEN_AS_OF`.
+- Rates were checked Dec 23, 2026: cards on issuer pages, stores on rakuten.com.
+- Recheck Rakuten weekly: open each link in `data/stores.ts`, copy the rate and terms (`RAKUTEN_RULES`), move `RAKUTEN_CHECKED`. After 7 days those lines read "Estimate" again.
+- Recheck cards every 3 months in `data/cards.ts` and move `CARDS_CHECKED`.
 - Rates change, so repeat the Rakuten check weekly.
 
 Not financial advice. Rates and prices change; always confirm before you buy.
