@@ -23,11 +23,10 @@ const refuse = () => NextResponse.json({ error: "Not a result we can explain." }
 const writeNote = unstable_cache(
   async (facts: string): Promise<{ text: string; refused: boolean }> => {
     const client = new Anthropic({ timeout: 15_000, maxRetries: 1 });
-    const response = await client.beta.messages.create({
-      model: process.env.CLAUDE_MODEL || "claude-opus-5-5",
+    const response = await client.messages.create({
+      model: process.env.CLAUDE_MODEL || "claude-haiku-5-5",
+      // Room for the model's thinking as well as the note.
       max_tokens: 2000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
       output_config: { effort: "low" },
       system: SYSTEM,
       messages: [{ role: "user", content: facts }],
