@@ -22,7 +22,7 @@ describe("AI notes (the first two are based on real Haiku answers, Dec 23)", () 
     expect(noteProblem(`Open Rakuten. $386.06 ${"and so on ".repeat(30)}`, s)).toContain("too long");
   });
   it("keeps a good note and our own template", () => {
-    const good = "Open Best Buy through Rakuten for 1% back, then pay with Citi Double Cash for another 2%. That takes $398.00 down to $386.06.";
+    const good = "Open Best Buy through Rakuten for 1% back, then pay with Citi Double Cash for another 2%. That takes $398.00 down to $386.06 after rewards.";
     expect(noteProblem(good, s)).toBeNull();
     expect(noteProblem(templateExplanation(s), s)).toBeNull();
   });
@@ -31,10 +31,21 @@ describe("AI notes (the first two are based on real Haiku answers, Dec 23)", () 
     expect(target.rakuten.dollars).toBe(0);
     const viaRakuten = "Open Target through Rakuten, then pay with your Citi Double Cash card to reach a final price of $391.99.";
     expect(noteProblem(viaRakuten, target)).toContain("Rakuten");
-    const ranked = "Pay with your Citi Double Cash card to earn $8.00, which brings it to $391.99. This card gives you the lowest final price at this store.";
+    const ranked = "Pay $399.99 with your Citi Double Cash card to earn $8.00, which brings it to $391.99 after rewards. This card gives you the lowest final price at this store.";
     expect(noteProblem(ranked, target)).toContain("did not check");
-    expect(noteProblem("Pay with your Citi Double Cash card at Target to earn 2% back, for a final price of $391.99.", target)).toBeNull();
+    expect(noteProblem("Pay $399.99 at Target with your Citi Double Cash card to earn 2% back. That brings it to $391.99 after rewards.", target)).toBeNull();
     expect(noteProblem(templateExplanation(target), target)).toBeNull();
+  });
+  it("rejects invented steps and paying the after-rewards price (real Haiku answers, Dec 23)", () => {
+    const at = (card: string) => stackOffer({ title: "Sony WH-1000XM5 Headphones", storeName: "Verizon", price: 399.99, url: "" }, [card]);
+    const portal =
+      "Open Verizon through the Chase Freedom Unlimited portal and pay with that card to bring the final price to $393.99. The card earns a 1.5% reward of $6.00 on this purchase.";
+    expect(noteProblem(portal, at("chase-freedom-unlimited"))).toContain("added a step");
+    const paysLess = "Pay $387.99 at Verizon with your Blue Cash Everyday card to earn a $12.00 card reward, which is 3% on this purchase.";
+    expect(noteProblem(paysLess, at("amex-blue-cash-everyday"))).toContain("checkout price");
+    expect(noteProblem(`${paysLess} That is $399.99 before and after.`, at("amex-blue-cash-everyday"))).toContain("mixed up");
+    const good = "Pay $399.99 at Verizon with your Blue Cash Everyday card and earn $12.00 back at 3%. After rewards, it comes to $387.99.";
+    expect(noteProblem(good, at("amex-blue-cash-everyday"))).toBeNull();
   });
   it("checks prices written without a dollar sign", () => {
     expect(checkNumbers("Pay 398.00 and end at 350.00.", s)).toEqual({ checked: 2, invented: ["350.00"] });

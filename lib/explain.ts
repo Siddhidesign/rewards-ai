@@ -7,7 +7,7 @@ export function templateExplanation(s: StackedOffer): string {
   const parts = [`Buy at ${s.offer.storeName} for ${money(s.offer.price)}`];
   if (s.rakuten.pct > 0) parts.push(`start from Rakuten for ${s.rakuten.pct}% back (${money(s.rakuten.dollars)})`);
   if (s.card) parts.push(`pay with ${s.card.card.name} for ${s.card.pct}% back (${money(s.card.dollars)})`);
-  return `${parts.join(", ")}. That brings it to ${money(s.finalPrice)}.`;
+  return `${parts.join(", ")}. That brings it to ${money(s.finalPrice)}${s.totalSaved > 0 ? " after rewards" : ""}.`;
 }
 
 /** Every dollar or percent figure in the AI's text must come from our numbers. */
@@ -45,6 +45,9 @@ const AGAINST_RAKUTEN = /\b(beat(s|ing)?|better than|instead of|rather than|high
 /** The AI sees one store and one card, so it cannot know how they rank. */
 const RANKING = /\b(best|lowest|cheapest|highest|unbeatable|wins?|winner|winning)\b/i;
 
+/** Steps we never give. The AI once sent people to a card "portal" that is not in our data. */
+const EXTRA_STEP = /\b(portal|app|extension|coupons?|promo|codes?|sign up|activate|enroll)\b/i;
+
 /** Why a note is not fit to show, or null when it is. Numbers are checked apart, by checkNumbers. */
 export function noteProblem(text: string, s: StackedOffer): string | null {
   // Products, stores and cards may be called anything ("Best Buy"), so their names are not judged.
@@ -55,6 +58,13 @@ export function noteProblem(text: string, s: StackedOffer): string | null {
   if (!text.includes(money(s.finalPrice))) return "The AI left out the final price";
   if (s.rakuten.dollars > 0 && (!/rakuten/i.test(own) || AGAINST_RAKUTEN.test(own))) return "The AI got the Rakuten step wrong";
   if (s.rakuten.dollars <= 0 && /rakuten/i.test(own)) return "The AI mentioned Rakuten, which pays nothing here";
+  if (EXTRA_STEP.test(own.replaceAll(s.card?.note ?? "\0", ""))) return "The AI added a step that is not in our data";
+  if (s.totalSaved > 0) {
+    // Checkout charges the store price. The price after rewards must never read as the amount to pay.
+    if (!text.includes(money(s.offer.price))) return "The AI left out the checkout price";
+    const final = money(s.finalPrice).replace(/[$.]/g, "\\$&");
+    if (!/\bafter\b/i.test(own) || new RegExp(`\\b(pay|buy|charged?|costs?)\\b[^.$]{0,40}${final}`, "i").test(own)) return "The AI mixed up the checkout price and the price after rewards";
+  }
   if (RANKING.test(own)) return "The AI made a claim we did not check";
   return null;
 }
