@@ -143,13 +143,18 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
     // Prefer the plain product over versions and bundles the shopper did not type.
     for (const v of variants(t)) if (!qw.includes(v)) s -= 0.2;
     if (BUNDLE.test(t) && !BUNDLE.test(query)) s -= 0.5;
+    // "with Wrist Strap", "with MagSafe Case": an add-on the shopper did not type.
+    const extra = / with (.+)$/i.exec(t)?.[1];
+    if (extra && words(extra).some((w) => !qw.includes(w))) s -= 0.15;
     return s;
   };
   // Most relevant first among the best-covering rows; a row many stores sell beats a one-off.
   const best = Math.max(...candidates.map((r) => score(r.title ?? "")));
   const top = candidates.filter((r) => score(r.title ?? "") >= best - 0.01);
   const known = (r: RawListing) => !rejectReason(r);
-  const anchor = top.find((r) => known(r) && r.multiple_sources) ?? top.find(known) ?? top.find((r) => r.multiple_sources) ?? top[0];
+  // A product many stores sell names the product better than one store's own listing (Apple's "AirPods Pro 3
+  // with Wrist Strap" is sold only by Apple), so multiple_sources wins over a known store.
+  const anchor = top.find((r) => known(r) && r.multiple_sources) ?? top.find((r) => r.multiple_sources) ?? top.find(known) ?? top[0];
   const anchorTitle = anchor.title ?? query;
 
   const offers: Offer[] = [];

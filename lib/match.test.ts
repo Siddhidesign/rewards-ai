@@ -96,3 +96,14 @@ describe("catalog numbers", () => {
     expect(p.missing).toEqual(["40"]);
   });
 });
+
+describe("one store's bundle is not the product", () => {
+  it("names AirPods Pro from the listing many stores sell, not Apple's wrist strap bundle (live rows, Dec 23)", () => {
+    const p = pickProduct("airpods pro", [
+      { source: "eBay - diamondmarinellc", title: "Apple AirPods Pro with MagSafe Case", extracted_price: 78.5, multiple_sources: true, immersive_product_page_token: "a", second_hand_condition: "pre-owned" },
+      { source: "Apple", title: "Apple AirPods Pro 3 with Wrist Strap", extracted_price: 269, immersive_product_page_token: "b" },
+      { source: "eBay", title: "Apple AirPods Pro 3", extracted_price: 115, multiple_sources: true, immersive_product_page_token: "c" },
+    ], { anyStoreAnchor: true });
+    expect(p.anchor?.title).toBe("Apple AirPods Pro 3");
+  });
+});
