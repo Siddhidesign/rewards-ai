@@ -91,6 +91,7 @@ button { font: inherit; color: inherit; }
 .btn.small { height: 36px; padding: 0 14px; font-size: 14px; border-radius: var(--r); }
 .btn:not(:disabled):active { transform: scale(0.98); }
 .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; font-size: 14px; }
+.chips.alt { margin-block: 14px 20px; }
 .chip { min-height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 14px; }
 .chip:hover { border-color: var(--brand); }
 .trust { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; padding: 0; margin: 24px 0 0; color: var(--muted); font-size: 14px; }
