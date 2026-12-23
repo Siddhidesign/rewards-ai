@@ -45,6 +45,8 @@ export interface Store {
   /** Rakuten base cash back %, 0 if not on Rakuten. */
   rakutenPct: number;
   rakutenUrl?: string;
+  /** Shown with the rate, e.g. when Rakuten pays "up to" a higher rate on some categories. */
+  rakutenNote?: string;
   /** Logo tile colours and letters (a stand-in until real logos are licensed). */
   brand?: { bg: string; fg: string; mark: string };
 }

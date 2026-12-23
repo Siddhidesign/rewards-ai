@@ -41,7 +41,7 @@ export function Receipt(props: {
       id: "rak", label: "Rakuten cash back", pct: `${r.rakuten.pct}%`, amt: r.rakuten.dollars, kind: "minus", conf: r.rakuten.status,
       source: r.rakuten.status === "unknown"
         ? { name: "This store is not in our Rakuten table", note: "We show 0% instead of guessing. Search Rakuten for this store to check.", href: "https://www.rakuten.com", hrefLabel: "Search Rakuten" }
-        : { name: sources.rakuten.name, when: sources.rakuten.asOf, href: r.rakuten.url, hrefLabel: "See live rate on Rakuten", note: "Rates change often, especially during sales." },
+        : { name: sources.rakuten.name, when: sources.rakuten.asOf, href: r.rakuten.url, hrefLabel: "See live rate on Rakuten", note: [r.store?.rakutenNote, "Rates change often, especially during sales."].filter(Boolean).join(" ") },
     });
     if (r.card)
       l.push({

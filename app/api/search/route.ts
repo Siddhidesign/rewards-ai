@@ -26,10 +26,17 @@ export async function GET(req: Request) {
     if (key) {
       const live = await liveOffers(query, key);
       // Name the product from the most relevant listing, then ask for every store selling it.
+      // If the first product page lists no store we know, try the next-best product once.
       let picked = pickProduct(query, live.rows, { anyStoreAnchor: true });
-      const token = picked.anchor?.pageToken;
-      const stores = token ? await productStores(token, key).catch(() => []) : [];
-      offers = mergeStores(picked, stores);
+      offers = [];
+      const tried: string[] = [];
+      for (let i = 0; i < 2 && !offers.length; i++) {
+        if (i > 0) picked = pickProduct(query, live.rows, { anyStoreAnchor: true, skipTokens: tried });
+        const token = picked.anchor?.pageToken;
+        if (!token) break;
+        tried.push(token);
+        offers = mergeStores(picked, await productStores(token, key).catch(() => []));
+      }
       if (!offers.length) {
         // No store list (or none we know): fall back to the search's own rows from stores we know.
         picked = pickProduct(query, live.rows);

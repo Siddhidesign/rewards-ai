@@ -114,7 +114,7 @@ const ANCHOR_OK = new Set(["marketplace", "unknown_store", null]);
  * 2. Keep only new items from stores we know, for that same product.
  * 3. Drop prices far below the rest.
  */
-export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreAnchor?: boolean } = {}): Picked {
+export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreAnchor?: boolean; skipTokens?: string[] } = {}): Picked {
   const dropped: Record<string, number> = {};
   const kept: RawListing[] = [];
   const candidates: RawListing[] = [];
@@ -127,7 +127,8 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
     const anchorable = ANCHOR_OK.has(why) && !(!collabOk && COLLAB.test(r.title ?? ""));
     // A seller's one-off listing only names itself; a product many stores sell names the product.
     const anyStoreOk = anchorable && !!r.immersive_product_page_token && (!why || !!r.multiple_sources);
-    if (opts.anyStoreAnchor ? anyStoreOk : !why) candidates.push(r);
+    const skipped = !!r.immersive_product_page_token && !!opts.skipTokens?.includes(r.immersive_product_page_token);
+    if ((opts.anyStoreAnchor ? anyStoreOk : !why) && !skipped) candidates.push(r);
   }
   if (!candidates.length) return { offers: [], alternatives: [], dropped };
 
@@ -135,7 +136,8 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
   const qm = modelWords(query);
   const score = (t: string) => {
     let s = overlap(qw, words(t));
-    for (const m of qm) if (!modelWords(t).has(m)) s -= 0.5;
+    // A missing size costs less than a missing name word: "Quencher" defines the product more than "40".
+    for (const m of qm) if (!modelWords(t).has(m)) s -= 0.3;
     // A part number the shopper did not type (mfhp4) usually means a variant or a reseller's listing.
     for (const m of modelWords(t)) if (!qm.has(m) && /[a-z]/.test(m) && /\d/.test(m) && m.length > 3) s -= 0.2;
     // Prefer the plain product over versions and bundles the shopper did not type.

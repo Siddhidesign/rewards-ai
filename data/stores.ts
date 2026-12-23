@@ -5,6 +5,9 @@ import type { Store } from "@/lib/types";
  * Macy's, eBay, Dick's match; GameStop (coupons only) and Kohl's (2%) fixed; Dyson (10%,
  * boosted from 1%) and SharkNinja (4%, boosted from 2%) added. Best Buy is "up to 9%" by
  * category; we keep its 1% floor. Boosted rates fall back after sales.
+ * Dec 23, 2026: Macy's 7% (boosted), Walgreens 2%; added LEGO (up to 2.5%), Academy 2%,
+ * Bass Pro, Cabela's, Scheels 3%; Barnes & Noble, Stanley 1913, Kroger, BJ's and Dollar
+ * General are not on Rakuten (0%).
  *
  * Rakuten base cash back by store. There is no public Rakuten API, so this is a
  * hand-kept table. Seed numbers are ESTIMATES; open each rakutenUrl, copy the
@@ -20,7 +23,7 @@ const list: Store[] = [
   { id: "amazon", name: "Amazon", aliases: ["amazon", "amazon.com", "amazon.com - seller"], category: "amazon", rakutenPct: 0 },
   { id: "walmart", name: "Walmart", aliases: ["walmart", "walmart.com", "walmart - seller"], category: "walmart", rakutenPct: 0 },
   { id: "target", name: "Target", aliases: ["target", "target.com"], category: "target", rakutenPct: 1, rakutenUrl: r("target.com") },
-  { id: "bestbuy", name: "Best Buy", aliases: ["best buy", "bestbuy.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("bestbuy.com") },
+  { id: "bestbuy", name: "Best Buy", aliases: ["best buy", "bestbuy.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("bestbuy.com"), rakutenNote: "Rakuten pays up to 10% on some categories; we count the 1% floor." },
   { id: "costco", name: "Costco", aliases: ["costco", "costco.com", "costco wholesale"], category: "costco", rakutenPct: 0 },
   { id: "apple", name: "Apple", aliases: ["apple", "apple.com", "apple store"], category: "apple", rakutenPct: 0 },
   { id: "ebay", name: "eBay", aliases: ["ebay", "ebay.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("ebay.com") },
@@ -31,7 +34,7 @@ const list: Store[] = [
   { id: "microsoft", name: "Microsoft", aliases: ["microsoft", "microsoft store", "microsoft.com"], category: "online_retail", rakutenPct: 2, rakutenUrl: r("microsoft.com") },
   { id: "newegg", name: "Newegg", aliases: ["newegg", "newegg.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("newegg.com") },
   { id: "bhphoto", name: "B&H Photo", aliases: ["b&h photo-video-audio", "b&h photo", "b&h", "bhphotovideo.com"], category: "online_retail", rakutenPct: 1, rakutenUrl: r("bhphotovideo.com") },
-  { id: "macys", name: "Macy's", aliases: ["macy's", "macys", "macys.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("macys.com") },
+  { id: "macys", name: "Macy's", aliases: ["macy's", "macys", "macys.com"], category: "online_retail", rakutenPct: 7, rakutenUrl: r("macys.com"), rakutenNote: "Boosted from 2% for now." },
   { id: "nordstrom", name: "Nordstrom", aliases: ["nordstrom", "nordstrom.com"], category: "online_retail", rakutenPct: 2, rakutenUrl: r("nordstrom.com") },
   { id: "kohls", name: "Kohl's", aliases: ["kohl's", "kohls", "kohls.com"], category: "online_retail", rakutenPct: 2, rakutenUrl: r("kohls.com") },
   { id: "nike", name: "Nike", aliases: ["nike", "nike.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("nike.com") },
@@ -41,7 +44,7 @@ const list: Store[] = [
   { id: "wayfair", name: "Wayfair", aliases: ["wayfair", "wayfair.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("wayfair.com") },
   { id: "homedepot", name: "The Home Depot", aliases: ["the home depot", "home depot", "homedepot.com"], category: "home_improvement", rakutenPct: 1, rakutenUrl: r("homedepot.com") },
   { id: "lowes", name: "Lowe's", aliases: ["lowe's", "lowes", "lowes.com"], category: "home_improvement", rakutenPct: 1, rakutenUrl: r("lowes.com") },
-  { id: "walgreens", name: "Walgreens", aliases: ["walgreens", "walgreens.com"], category: "drugstore", rakutenPct: 3, rakutenUrl: r("walgreens.com") },
+  { id: "walgreens", name: "Walgreens", aliases: ["walgreens", "walgreens.com"], category: "drugstore", rakutenPct: 2, rakutenUrl: r("walgreens.com") },
   { id: "cvs", name: "CVS", aliases: ["cvs", "cvs pharmacy", "cvs.com"], category: "drugstore", rakutenPct: 3, rakutenUrl: r("cvs.com") },
   { id: "oldnavy", name: "Old Navy", aliases: ["old navy", "oldnavy.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("oldnavy.com") },
   { id: "gap", name: "Gap", aliases: ["gap", "gap.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("gap.com") },
@@ -52,6 +55,16 @@ const list: Store[] = [
   { id: "gamestop", name: "GameStop", aliases: ["gamestop", "gamestop.com"], category: "online_retail", rakutenPct: 0 },
   { id: "dyson", name: "Dyson", aliases: ["dyson", "dyson official", "dyson.com"], category: "online_retail", rakutenPct: 10, rakutenUrl: r("shop/dyson") },
   { id: "sharkninja", name: "SharkNinja", aliases: ["sharkninja", "ninja kitchen", "sharkninja.com"], category: "online_retail", rakutenPct: 4, rakutenUrl: r("shop/sharkninja") },
+  { id: "lego", name: "LEGO", aliases: ["lego", "lego.com", "lego store"], category: "online_retail", rakutenPct: 2.5, rakutenUrl: r("shop/lego"), rakutenNote: "Rakuten says up to 2.5%; some sets may earn less." },
+  { id: "barnesnoble", name: "Barnes & Noble", aliases: ["barnes & noble", "barnes and noble", "barnesandnoble.com"], category: "online_retail", rakutenPct: 0 },
+  { id: "academy", name: "Academy Sports", aliases: ["academy sports + outdoors", "academy sports & outdoors", "academy sports", "academy.com"], category: "online_retail", rakutenPct: 2, rakutenUrl: r("shop/academy") },
+  { id: "stanley", name: "Stanley 1913", aliases: ["stanley 1913", "stanley1913.com", "stanley"], category: "online_retail", rakutenPct: 0 },
+  { id: "basspro", name: "Bass Pro Shops", aliases: ["bass pro shops", "bass pro", "basspro.com"], category: "online_retail", rakutenPct: 3, rakutenUrl: r("shop/basspro") },
+  { id: "cabelas", name: "Cabela's", aliases: ["cabela's", "cabelas", "cabelas.com"], category: "online_retail", rakutenPct: 3, rakutenUrl: r("shop/cabelas") },
+  { id: "scheels", name: "Scheels", aliases: ["scheels", "scheels.com"], category: "online_retail", rakutenPct: 3, rakutenUrl: r("shop/scheels") },
+  { id: "kroger", name: "Kroger", aliases: ["kroger", "kroger.com"], category: "supermarket", rakutenPct: 0 },
+  { id: "bjs", name: "BJ's Wholesale Club", aliases: ["bj's wholesale club", "bj's", "bjs.com"], category: "costco", rakutenPct: 0 },
+  { id: "dollargeneral", name: "Dollar General", aliases: ["dollar general", "dollargeneral.com"], category: "online_retail", rakutenPct: 0 },
   { id: "samsclub", name: "Sam's Club", aliases: ["sam's club", "sams club", "samsclub.com"], category: "costco", rakutenPct: 1, rakutenUrl: r("shop/samsclub") },
   { id: "verizon", name: "Verizon", aliases: ["verizon", "verizon.com"], category: "online_retail", rakutenPct: 0 },
 ];
@@ -70,7 +83,10 @@ const BRANDS: Record<string, [string, string, string]> = {
   gap: ["#002f6c", "#ffffff", "GAP"], staples: ["#cc0000", "#ffffff", "S"], officedepot: ["#d6001c", "#ffffff", "OD"],
   dicks: ["#0b6e4f", "#ffffff", "D"], chewy: ["#1c49c2", "#ffffff", "c"], gamestop: ["#000000", "#ff0000", "G"],
   verizon: ["#000000", "#ee0000", "V"], dyson: ["#1d1d1f", "#ffffff", "d"], sharkninja: ["#1a1a1a", "#00b2a9", "N"],
-  samsclub: ["#0067a0", "#ffffff", "S"],
+  samsclub: ["#0067a0", "#ffffff", "S"], lego: ["#e3000b", "#ffd500", "L"], barnesnoble: ["#2a5135", "#ffffff", "B&N"],
+  academy: ["#00467f", "#ffffff", "A"], stanley: ["#4a6b3a", "#ffffff", "S"], basspro: ["#1f4e2c", "#ffffff", "BP"],
+  cabelas: ["#5b3a1a", "#ffffff", "C"], scheels: ["#c8102e", "#ffffff", "S"], kroger: ["#0c4da2", "#ffffff", "K"],
+  bjs: ["#d71920", "#ffffff", "BJ"], dollargeneral: ["#ffd200", "#000000", "DG"],
 };
 
 export const stores: Store[] = list.map((st) => {
