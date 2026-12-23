@@ -20,9 +20,9 @@ export function ChecksPanel({ data, note }: { data: SearchResponse; note: Explan
     {
       st: unknown ? "warn" : s.rakuten.status === "verified" ? "ok" : "warn",
       t: `Rakuten rates for ${data.results.length - unknown} of ${data.results.length} stores`,
-      d: `${unknown ? `${unknown} not in our table, shown as 0% instead of a guess. ` : ""}${s.rakuten.asOf}.`,
+      d: `${unknown ? `${unknown} not in our table, shown as 0% instead of a guess. ` : ""}${s.rakuten.name}, ${s.rakuten.asOf}.`,
     },
-    { st: s.cards.status === "verified" ? "ok" : "warn", t: `${s.cards.count} cards compared`, d: `${s.cards.name}. ${s.cards.asOf}.` },
+    { st: s.cards.status === "verified" ? "ok" : "warn", t: `${s.cards.count} cards compared`, d: `${s.cards.name}, ${s.cards.asOf}.` },
     { st: "ok", t: "Math done in code", d: "The AI never adds, rounds or estimates a number." },
     note
       ? note.source === "ai"

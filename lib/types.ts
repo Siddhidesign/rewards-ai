@@ -5,6 +5,7 @@ export type Category =
   | "walmart"
   | "target"
   | "costco"
+  | "warehouse" // Sam's Club and BJ's: Costco-only rates do not apply here
   | "apple"
   | "drugstore"
   | "home_improvement"
@@ -32,6 +33,8 @@ export interface Card {
   art?: [string, string];
   /** Shown under the card when it wins. */
   caveat?: string;
+  /** Set when the rate could not be read on the issuer's own page; says where it came from. */
+  unconfirmed?: string;
   /** A stand-in for "any 2% card", used when the visitor has not picked cards. */
   generic?: boolean;
 }
@@ -42,7 +45,9 @@ export interface Store {
   /** Names Google Shopping uses for this store (lowercase). */
   aliases: string[];
   category: Category;
-  /** Rakuten base cash back %, 0 if not on Rakuten. */
+  /** Card issuers this store does not take online. */
+  refuses?: string[];
+  /** Rakuten cash back % before product rules (see rakutenRate), 0 if Rakuten pays nothing there. */
   rakutenPct: number;
   rakutenUrl?: string;
   /** Shown with the rate, e.g. when Rakuten pays "up to" a higher rate on some categories. */
@@ -75,7 +80,7 @@ export interface StackedOffer {
   offer: Offer;
   store: Store | null;
   /** verified/estimate: from our Rakuten table; unknown: store not in it, so we show 0% and never guess. */
-  rakuten: { pct: number; dollars: number; url?: string; status: Confidence };
+  rakuten: { pct: number; dollars: number; url?: string; status: Confidence; note?: string };
   card: CardPick | null;
   finalPrice: number;
   totalSaved: number;

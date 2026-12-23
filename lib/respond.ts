@@ -1,5 +1,6 @@
-import { cards, CARDS_AS_OF, CARDS_VERIFIED } from "@/data/cards";
-import { RAKUTEN_AS_OF, RAKUTEN_VERIFIED } from "@/data/stores";
+import { cards, CARDS_CHECKED, CARDS_FRESH_DAYS } from "@/data/cards";
+import { RAKUTEN_CHECKED, RAKUTEN_FRESH_DAYS } from "@/data/stores";
+import { checkedOn, checkStatus } from "@/lib/fresh";
 import { rankOffers } from "@/lib/stack";
 import type { Offer, SearchResponse } from "@/lib/types";
 
@@ -28,11 +29,11 @@ export function buildResponse(args: {
     message,
     stale: Date.now() - fetchedAt.getTime() > STALE_MS,
     storesChecked: offers.length,
-    dataAsOf: `Cards: ${CARDS_AS_OF}. Rakuten: ${RAKUTEN_AS_OF}.`,
+    dataAsOf: `Cards: ${checkedOn(CARDS_CHECKED)}. Rakuten: ${checkedOn(RAKUTEN_CHECKED)}.`,
     sources: {
       prices: { name: priceSourceName, live: mode === "live", fetchedAt: fetchedAt.toISOString() },
-      rakuten: { name: "Rakuten store pages, kept by hand", asOf: RAKUTEN_AS_OF, status: RAKUTEN_VERIFIED ? "verified" : "estimate" },
-      cards: { name: "Card issuers' published rates", asOf: CARDS_AS_OF, status: CARDS_VERIFIED ? "verified" : "estimate", count: cards.length },
+      rakuten: { name: "Rakuten store pages, kept by hand", asOf: checkedOn(RAKUTEN_CHECKED), status: checkStatus(RAKUTEN_CHECKED, RAKUTEN_FRESH_DAYS) },
+      cards: { name: "Card issuers' published rates", asOf: checkedOn(CARDS_CHECKED), status: checkStatus(CARDS_CHECKED, CARDS_FRESH_DAYS), count: cards.length },
     },
   };
 }

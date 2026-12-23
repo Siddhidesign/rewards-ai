@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { cards } from "@/data/cards";
-import { findStore, stores } from "@/data/stores";
+import { findStore, RAKUTEN_CHECKED, stores } from "@/data/stores";
+import { checkedOn } from "@/lib/fresh";
 import { bestCard, stackOffer } from "@/lib/stack";
 import type { StackedOffer } from "@/lib/types";
 import { CardArt, CountTo, money, StoreLogo } from "./parts";
@@ -124,7 +125,7 @@ export function TryTheMath({ onOpen }: { onOpen: () => void }) {
       </div>
       <div className="calc-out" aria-live="polite">
         <div className="calc-row"><span>Price at {store.name}</span><b>{money(p)}</b></div>
-        <div className="calc-row"><span>Rakuten {r.rakuten.pct}%</span><b className={r.rakuten.dollars ? "save" : "muted"}>{r.rakuten.dollars ? `-${money(r.rakuten.dollars)}` : store.rakutenPct === 0 ? "Not on Rakuten" : "$0.00"}</b></div>
+        <div className="calc-row"><span>Rakuten {r.rakuten.pct}%</span><b className={r.rakuten.dollars ? "save" : "muted"}>{r.rakuten.dollars ? `-${money(r.rakuten.dollars)}` : store.rakutenPct === 0 ? "Not on Rakuten" : store.id === "target" ? "Some items earn 1%" : "$0.00"}</b></div>
         <div className="calc-row"><span>{r.card?.card.name} {r.card?.pct}%</span><b className="save">-{money(r.card?.dollars ?? 0)}</b></div>
         <div className="calc-total"><span>Your real price</span><b>{money(r.finalPrice)}</b></div>
         <p className="calc-kept">You keep <b>{money(r.totalSaved)}</b> that most people leave behind.</p>
@@ -135,7 +136,7 @@ export function TryTheMath({ onOpen }: { onOpen: () => void }) {
           </div>
         )}
         <button className="btn primary calc-cta" onClick={onOpen}>Check a real product</button>
-        <p className="calc-note">Rates are estimates from our tables. The app adds the store sale and compares stores for you.</p>
+        <p className="calc-note">Cash back and card rates come from our tables, {checkedOn(RAKUTEN_CHECKED)}. Some products earn less. The app adds the store sale and compares stores for you.</p>
       </div>
     </div>
   );

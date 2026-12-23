@@ -22,8 +22,8 @@ const SAMPLE_CARDS = ["amex-blue-cash-everyday", "citi-double-cash"];
 function useSample() {
   return useMemo(() => {
     const data = buildResponse({
-      query: "AirPods Pro",
-      offers: demoOffers("airpods pro"),
+      query: "Bose QuietComfort",
+      offers: demoOffers("bose quietcomfort"),
       cardIds: SAMPLE_CARDS,
       mode: "demo",
       fetchedAt: new Date(Date.now() - 4 * 60e3),
@@ -113,7 +113,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
 
         <div className="mk-shot rv">
           <div className="win">
-            <div className="win-bar"><i /><i /><i /><span>rewards / AirPods Pro</span></div>
+            <div className="win-bar"><i /><i /><i /><span>rewards / Bose QuietComfort</span></div>
             <div className="win-body">
               <Receipt r={best} sources={data.sources} usingMyCards note={note} onDone={() => {}} />
             </div>
@@ -147,7 +147,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
           <p>Scroll to watch one real price drop, one saving at a time.</p>
         </div>
         <PriceDrop best={best} />
-        <p className="fine center">Sample prices for AirPods Pro 2. Your result depends on the day, the store and your cards.</p>
+        <p className="fine center">Sample prices for Bose QuietComfort Headphones. Your result depends on the day, the store and your cards.</p>
       </section>
 
       {/* HOW */}
@@ -161,7 +161,7 @@ export default function Marketing({ onStart }: { onStart?: (q: string) => void }
             <span className="how-n">1</span>
             <h3>Search any product</h3>
             <p>Type a name or paste a link from any store. No account, no card numbers.</p>
-            <div className="how-ui"><div className="fake-input"><SearchIcon /> AirPods Pro<span className="caret" /></div></div>
+            <div className="how-ui"><div className="fake-input"><SearchIcon /> Bose QuietComfort<span className="caret" /></div></div>
           </li>
           <li className="rv">
             <span className="how-n">2</span>
