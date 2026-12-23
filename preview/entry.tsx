@@ -78,10 +78,22 @@ function Switcher() {
   );
 }
 
+/** The search typed on another preview page, once. */
+function handedOver(): string | undefined {
+  try {
+    const q = sessionStorage.getItem("preview.q");
+    sessionStorage.removeItem("preview.q");
+    return q || undefined;
+  } catch {
+    return undefined;
+  }
+}
+const FIRST_SEARCH = new URLSearchParams(location.search).get("q") || handedOver();
+
 /* The live site has two pages, / and /app. The preview swaps between them in place. */
 function Site() {
   // The home page is static HTML (public/home). The preview opens straight on the tool, reading ?q= like /app does.
-  const q0 = new URLSearchParams(location.search).get("q") || undefined;
+  const q0 = FIRST_SEARCH;
   const [view, setView] = useState<{ page: "home" | "app"; q?: string; n: number }>({ page: "app", q: q0, n: 0 });
   const goto = (page: "home" | "app", q?: string) => {
     scenario = "normal";

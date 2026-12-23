@@ -16,6 +16,23 @@ const PAGES = [
   { entry: "preview/plain.tsx", out: SITE + "privacy.html", title: "Privacy | Rewards", search: "Privacy page of the Rewards preview" },
 ];
 
+/** Preview pages cannot pass ?q= between files, so a search hands its words over in sessionStorage. */
+const HANDOVER = `<script>
+(() => {
+  const open = (q) => { try { sessionStorage.setItem("preview.q", q); } catch {} location.href = "app.html"; };
+  addEventListener("submit", (e) => {
+    const q = new FormData(e.target).get("q")?.trim();
+    if (!q || !/app/.test(e.target.getAttribute("action") ?? "")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); open(q);
+  }, true);
+  addEventListener("click", (e) => {
+    const href = e.target.closest?.("a")?.getAttribute("href") ?? "";
+    if (!href.startsWith("app.html?q=")) return;
+    e.preventDefault(); e.stopImmediatePropagation(); open(decodeURIComponent(href.slice(11)));
+  }, true);
+})();
+</script>`;
+
 /** Points the site's own addresses at the preview's files. */
 const relink = (html) => html
   .replaceAll('"/home/', '"')
@@ -28,6 +45,7 @@ const relink = (html) => html
   .replaceAll('"/#how"', '"index.html#how"')
   .replaceAll('href="/"', 'href="index.html"')
   .replaceAll('href:"/"', 'href:"index.html"');
+const withHandover = (html) => relink(html).replace("</head>", () => HANDOVER + "</head>");
 
 async function page(which, links = (h) => h) {
 const js = await build({
@@ -52,11 +70,11 @@ console.log(which.out, Math.round(html.length / 1024), "KB");
 }
 
 if (process.argv[2] === "site") {
-  await Promise.all(PAGES.map((p) => page(p, relink)));
+  await Promise.all(PAGES.map((p) => page(p, withHandover)));
   for (const f of ["home.css", "base.css", "tokens.css", "home.js", "hero3d.js"]) writeFileSync(SITE + f, relink(readFileSync(`public/home/${f}`, "utf8")));
-  cpSync("public/home/img", SITE + "img", { recursive: true });
+  for (const f of ["phone.jpg", "receipt.jpg", "share.png"]) cpSync(`public/home/img/${f}`, `${SITE}img/${f}`);
   cpSync("app/icon.svg", SITE + "icon.svg");
-  writeFileSync(SITE + "index.html", relink(readFileSync("public/home/index.html", "utf8")));
+  writeFileSync(SITE + "index.html", withHandover(readFileSync("public/home/index.html", "utf8")));
 } else {
   await page(process.argv[2] === "stores" ? STORES : TOOL);
 }
