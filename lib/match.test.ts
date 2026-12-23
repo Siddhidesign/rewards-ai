@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mergeStores, pickProduct, queryFromLink, rejectReason } from "@/lib/match";
+import { isPart, mergeStores, pickProduct, queryFromLink, rejectReason } from "@/lib/match";
 
 describe("rejectReason", () => {
   it("drops used, marketplace sellers, unknown stores and multipacks", () => {
@@ -105,5 +105,41 @@ describe("one store's bundle is not the product", () => {
       { source: "eBay", title: "Apple AirPods Pro 3", extracted_price: 115, multiple_sources: true, immersive_product_page_token: "c" },
     ], { anyStoreAnchor: true });
     expect(p.anchor?.title).toBe("Apple AirPods Pro 3");
+  });
+});
+
+describe("spare parts are not the product", () => {
+  it("never lets ear pads win a headphone search", () => {
+    const r = pickProduct("sony wh-1000xm5", [
+      { title: "Sony WH-1000XM5 Ear Pads", extracted_price: 20, source: "Walmart" },
+      { title: "Sony WH-1000XM5 Wireless Headphones", extracted_price: 298, source: "Best Buy" },
+    ] as Parameters<typeof pickProduct>[1]);
+    expect(r.offers.map((o) => o.storeName)).toEqual(["Best Buy"]);
+  });
+  it.each([
+    ["sony wh-1000xm5", "Replacement Ear Cushions for Sony WH-1000XM5"],
+    ["dyson v15", "Battery for Dyson V15 Detect"],
+    ["dyson v15", "Dyson V15 Filter"],
+    ["ninja creami", "Ninja CREAMi Pints 2 Pack"],
+    ["iphone 17", "Apple iPhone 17 Clear Case with MagSafe"],
+    ["apple watch series 11", "Apple Watch Series 11 Screen Protector"],
+    ["kitchenaid mixer", "KitchenAid Mixer Stand"],
+  ])("%s: drops %s", (q, t) => expect(isPart(q, t)).toBe(true));
+  it.each([
+    ["sony wh-1000xm5", "Sony WH-1000XM5 Wireless Headphones with Carrying Case"],
+    ["airpods pro 3", "Apple AirPods Pro 3 Wireless Earbuds with MagSafe Charging Case"],
+    ["airpods 4", "Apple AirPods 4 MagSafe Charging Case"],
+    ["apple watch series 11", "Apple Watch Series 11 GPS 42mm Aluminum Case with Sport Band - M/L"],
+    ["kitchenaid mixer", "KitchenAid Artisan Stand Mixer 5 Quart"],
+    ["dyson v15", "Dyson V15 Detect Cordless Vacuum with 7 attachments"],
+    ["ninja creami", "Ninja CREAMi Ice Cream Maker, 7 Programs, 2 Pints"],
+    ["iphone 17 case", "Apple iPhone 17 Clear Case with MagSafe"],
+    ["stanley tumbler", "Stanley Quencher H2.0 Tumbler 40 oz"],
+    ["bose headphones", "Bose QuietComfort Headphones"],
+  ])("%s: keeps %s", (q, t) => expect(isPart(q, t)).toBe(false));
+  it("drops carrier phones and monthly prices but keeps unlocked ones", () => {
+    expect(rejectReason({ title: "Apple iPhone 17 256GB Prepaid", extracted_price: 300, source: "Walmart" } as never)).toBe("tied");
+    expect(rejectReason({ title: "Apple iPhone 17 $20/mo", extracted_price: 20, source: "Walmart" } as never)).toBe("tied");
+    expect(rejectReason({ title: "Apple iPhone 17 256GB Unlocked", extracted_price: 799, source: "Best Buy" } as never)).not.toBe("tied");
   });
 });

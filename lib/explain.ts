@@ -26,6 +26,9 @@ export function checkNumbers(text: string, s: StackedOffer): { checked: number; 
   [s.offer.price, s.rakuten.pct, s.rakuten.dollars, s.finalPrice, s.totalSaved].forEach(add);
   if (s.card) [s.card.pct, s.card.dollars].forEach(add);
 
-  const found = (text.match(/\$?\d[\d,]*(?:\.\d+)?%?/g) ?? []).filter((f) => f.startsWith("$") || f.endsWith("%"));
-  return { checked: found.length, invented: found.filter((f) => !known.has(f.replace(/[$%,]/g, ""))) };
+  // The card's own conditions ("up to $6,000 a year") are ours too.
+  for (const f of s.card?.note?.match(/\d[\d,]*(?:\.\d+)?/g) ?? []) add(Number(f.replace(/,/g, "")));
+
+  const found = (text.match(/\$?\d[\d,]*(?:\.\d+)?(?:%|\s*(?:percent|dollars?|bucks|cents?)\b)?/gi) ?? []).filter((f) => /^\$|%$|[a-z]$/i.test(f));
+  return { checked: found.length, invented: found.filter((f) => !known.has(f.replace(/[^\d.]/g, ""))) };
 }

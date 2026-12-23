@@ -23,7 +23,7 @@ export function ChecksPanel({ data, note }: { data: SearchResponse; note: Explan
       d: `${unknown ? `${unknown} not in our table, shown as 0% instead of a guess. ` : ""}${s.rakuten.name}, ${s.rakuten.asOf}.`,
     },
     { st: s.cards.status === "verified" ? "ok" : "warn", t: `${s.cards.count} cards compared`, d: `${s.cards.name}, ${s.cards.asOf}.` },
-    { st: "ok", t: "Math done in code", d: "The AI never adds, rounds or estimates a number." },
+    { st: "ok", t: "Math done in code", d: "The AI never does the math. It only writes the note." },
     note
       ? note.source === "ai"
         ? { st: "ok", t: "AI note passed the number check", d: `${note.check?.checked ?? 0} figures checked, none made up.` }
@@ -73,7 +73,7 @@ export function WorkingLog({ query }: { query: string }) {
     <div className="log" role="status" aria-live="polite">
       <div className="log-head">
         <span className="pulse" aria-hidden="true" />
-        Finding the real price of <b>{query}</b>
+        Finding the price of <b>{query}</b>
       </div>
       <ol>
         {STEPS.slice(0, n).map((s, i) => (

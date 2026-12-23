@@ -14,7 +14,7 @@ export async function liveOffers(query: string, apiKey: string): Promise<{ rows:
   url.searchParams.set("hl", "en");
   url.searchParams.set("api_key", apiKey);
 
-  const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 } });
+  const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 }, signal: AbortSignal.timeout(20_000) });
   if (!res.ok) await fail(res, "Price lookup");
   const data = (await res.json()) as {
     shopping_results?: RawListing[];
@@ -37,7 +37,7 @@ export async function productStores(pageToken: string, apiKey: string): Promise<
   url.searchParams.set("page_token", pageToken);
   url.searchParams.set("more_stores", "true");
   url.searchParams.set("api_key", apiKey);
-  const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 } });
+  const res = await fetch(url, { next: { revalidate: 60 * 60 * 6 }, signal: AbortSignal.timeout(20_000) });
   if (!res.ok) await fail(res, "Store lookup");
   const data = (await res.json()) as { product_results?: { stores?: StoreListing[] } };
   return data.product_results?.stores ?? [];

@@ -145,7 +145,7 @@
         if (k < 1) requestAnimationFrame(step); else { total.textContent = money(price); total.classList.remove('pop'); void total.offsetWidth; total.classList.add('pop'); slam(); }
       });
     }
-    say(best ? 'Best card: ' + best.name + ', ' + best.pct + '%. Real price ' + money(price) + '.' : 'No card picked. Real price ' + money(price) + '.');
+    say(best ? 'Best card: ' + best.name + ', ' + best.pct + '%. After rewards: ' + money(price) + '.' : 'No card picked. After rewards: ' + money(price) + '.');
   }
   document.querySelectorAll('.pick').forEach(function (b) {
     b.addEventListener('click', function () {

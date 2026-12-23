@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rewards: the real price before you buy</title>
 <meta name="description" content="Search any product. See the store's sale, Rakuten cash back and your best credit card stacked into one real price. Free, no sign-up, no card details.">
+<link rel="canonical" href="https://rewards-ai-seven.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rewards">
+<meta property="og:title" content="Rewards: the real price before you buy">
+<meta property="og:description" content="The store's sale, Rakuten cash back and your best card, in one price. Free, no sign-up.">
+<meta property="og:url" content="https://rewards-ai-seven.vercel.app/">
+<meta property="og:image" content="https://rewards-ai-seven.vercel.app/home/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pay less. $249.00 at the store, $191.04 after rewards.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -26,6 +37,7 @@
         <li><a href="#proof">How it&rsquo;s checked</a></li>
         <li><a href="#compare">Compare</a></li>
         <li><a href="#faq">Questions</a></li>
+        <li><a href="/stores">Stores</a></li>
       </ul>
     </nav>
     <a class="btn btn--teal nav__cta" href="/app"><span>Find my price</span></a>
@@ -41,7 +53,7 @@
       <img class="hero__phone" src="/home/img/phone.jpg" width="780" height="1688" alt="The Rewards tool on a phone, showing Bose QuietComfort Headphones at Best Buy for a real price of $191.04" fetchpriority="high">
 
       <a class="paycard" href="/app?q=Bose%20QuietComfort%20Headphones" data-tilt>
-        <span class="paycard__top"><span>Best Buy</span><span class="paycard__tag">Your real price</span></span>
+        <span class="paycard__top"><span>Best Buy</span><span class="paycard__tag">After rewards</span></span>
         <span class="paycard__num num" data-count-from="249" data-count-to="191.04">$191.04</span>
         <span class="paycard__foot"><span>Bose QuietComfort, sample</span><span>Was <s>$249.00</s></span></span>
         <span class="notch notch--coral" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span>
@@ -66,27 +78,27 @@
   <section class="stores" aria-labelledby="st-head">
     <div class="container stores__row">
       <h2 id="st-head" class="stores__head">Checks cash back at stores like</h2>
-      <p class="stores__list">Best Buy, Target, eBay, Samsung, Dell, Nike, Macy&rsquo;s, Sephora and more.</p>
+      <p class="stores__list">Best Buy, Target, eBay, Samsung, Dell, Nike, Macy&rsquo;s, Sephora and more. <a class="more" href="/stores">See every store</a></p>
     </div>
   </section>
 
   <section class="how" id="how" aria-labelledby="how-head">
     <div class="container how__grid">
       <div class="how__text" data-reveal>
-        <h2 id="how-head">One search, every saving.</h2>
-        <p class="lead">Rewards adds the three savings nobody adds for you.</p>
+        <h2 id="how-head">One search, three savings.</h2>
+        <p class="lead">Store sales, cash back and card rewards sit in three places. Rewards adds them up.</p>
         <a class="btn btn--teal" href="/app?q=Bose%20QuietComfort%20Headphones"><span>Find my price</span></a>
       </div>
 
       <ul class="stack" aria-label="Sample: Bose QuietComfort Headphones at Best Buy">
         <li class="s-card s-card--dark"><span class="s-card__row"><span>Store sale</span><span class="s-card__tag">Best Buy 20%</span></span><span class="s-card__num num">&minus;$50.00</span></li>
         <li class="s-card s-card--mint"><span class="s-card__row"><span>Rakuten cash back</span><span class="s-card__tag">1%</span></span><span class="s-card__num num">&minus;$1.99</span></li>
-        <li class="s-card s-card--coral"><span class="s-card__row"><span>Blue Cash Everyday</span><span class="s-card__tag">3%</span></span><span class="s-card__num num">&minus;$5.97</span><span class="s-card__foot"><span>Real price</span><strong class="num">$191.04</strong></span></li>
+        <li class="s-card s-card--coral"><span class="s-card__row"><span>Blue Cash Everyday</span><span class="s-card__tag">3%</span></span><span class="s-card__num num">&minus;$5.97</span><span class="s-card__foot"><span>After rewards</span><strong class="num">$191.04</strong></span></li>
       </ul>
 
       <ol class="steps">
         <li data-reveal style="--i:0"><h3>Store sales</h3><p>The price after the store&rsquo;s own discount.</p></li>
-        <li data-reveal style="--i:1"><h3>Rakuten cash back</h3><p>The rate from our weekly table, with its date.</p></li>
+        <li data-reveal style="--i:1"><h3>Rakuten cash back</h3><p>The rate from our table, with the date we checked it.</p></li>
         <li data-reveal style="--i:2"><h3>Card rewards</h3><p>Your best card for that store, from the cards you pick.</p></li>
       </ol>
     </div>
@@ -103,13 +115,13 @@
             <li style="--i:2"><span>Rakuten cash back 1%</span><span class="num save">&minus;$1.99</span></li>
             <li style="--i:3" data-card-line><span data-card-name>Blue Cash Everyday 3%</span><span class="num save" data-card-amt>&minus;$5.97</span></li>
           </ul>
-          <div class="demo__total"><span>Your real price</span><span class="demo__price num" data-total>$191.04</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></div>
+          <div class="demo__total"><span>Price after rewards</span><span class="demo__price num" data-total>$191.04</span><svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M7.5 12.4l3 3 6-6.4"/></svg></div>
           <p class="stamp" data-stamp><span class="stamp__big">You save</span><span class="stamp__num num" data-saved>$57.96</span><span class="stamp__small">off the $249.00 sticker</span></p>
           <div class="demo__skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="proof__text" data-reveal>
-          <h2 id="proof-head">The AI never writes a number.</h2>
-          <p class="lead">Code does the math from public data. The AI only cleans up your search and explains why a card wins.</p>
+          <h2 id="proof-head">The AI never does the math.</h2>
+          <p class="lead">Code adds up the numbers from public data. The AI only writes the short note, and code checks every figure in it.</p>
           <p class="picker__head" id="pick-head">Tick the cards you own. The receipt picks the best one.</p>
           <ul class="days" aria-labelledby="pick-head">
             <li><button class="pick" type="button" aria-pressed="true" data-card="Blue Cash Everyday" data-pct="3"><span class="box" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M3.5 8.4l3 3 6-6.4"/></svg></span>Blue Cash Everyday</button></li>
@@ -128,16 +140,17 @@
       <article class="b-card" data-reveal style="--i:0">
         <p class="b-card__figure num" aria-hidden="true">0</p>
         <h2 class="b-card__head">Card numbers we ask for.</h2>
-        <p>Pick cards by name. They live in your browser, never on our servers.</p>
+        <p>Pick cards by name. The list stays in your browser. Only the winning card&rsquo;s name goes out, for the AI note.</p>
       </article>
       <article class="b-card b-card--wide" data-reveal style="--i:1">
         <ul class="labels">
-          <li><span class="pill pill--mint">Verified</span><span>Fetched live, or checked by hand on the source&rsquo;s page</span></li>
+          <li><span class="pill pill--mint">Live</span><span>A store price Google Shopping lists right now</span></li>
+          <li><span class="pill pill--mint">Verified</span><span>A rate we checked by hand on the source&rsquo;s page</span></li>
           <li><span class="pill pill--light">Estimate</span><span>From our table, past its recheck date</span></li>
           <li><span class="pill pill--coral">Not in our data</span><span>Left out of the price, and said so</span></li>
         </ul>
         <h2 class="b-card__head">Missing data is said out loud.</h2>
-        <p>Every line is labeled Verified, Estimate or Not in our data, with a date.</p>
+        <p>Every line carries one of these labels, with its source and date.</p>
       </article>
     </div>
   </section>
@@ -145,7 +158,7 @@
   <section class="compare" id="compare" aria-labelledby="cmp-head">
     <div class="container compare__grid">
       <div>
-        <h2 id="cmp-head">Everyone shows one slice.</h2>
+        <h2 id="cmp-head">Most tools show one slice.</h2>
         <p class="lead">Rewards adds all three before you buy.</p>
         <ul class="tiles">
           <li class="tile" data-reveal style="--i:0"><span class="tile__top"><span class="dot" aria-hidden="true"></span><span>Store sites</span></span><span class="tile__num">1 of 3</span><span class="tile__note">Their own sale</span></li>
@@ -164,10 +177,10 @@
         <p class="lead">On data, accuracy and privacy.</p>
       </div>
       <div class="qa">
-        <details><summary>Where do the prices come from?</summary><p>Every price and rate comes from a public source shown on its line. Each is labeled Verified, Estimate or Not in our data, with an as-of date.</p></details>
-        <details><summary>Does the AI make up numbers?</summary><p>No. The AI never writes a number. It only cleans up your search and explains why a card wins. The math comes from sources.</p></details>
-        <details><summary>How accurate is the real price?</summary><p>As accurate as the source on each line. Store prices are fetched when you search, and each cash back and card rate shows its as-of date. Tax and shipping aren&rsquo;t included.</p></details>
-        <details><summary>What do you store about me?</summary><p>Nothing on our servers. Cards you own are saved only in your browser. No sign-up, no account, no card details.</p></details>
+        <details><summary>Where do the prices come from?</summary><p>Store prices come from Google Shopping when you search. Rakuten and card rates come from our own tables, checked by hand on the source&rsquo;s page, with the date shown.</p></details>
+        <details><summary>Does the AI make up numbers?</summary><p>The AI never does the math. It only writes the short note under a result. Code checks every dollar and percent in that note, and swaps in a plain one if a figure isn&rsquo;t ours.</p></details>
+        <details><summary>How accurate is the price after rewards?</summary><p>As accurate as the source on each line. Store prices are fetched when you search, and each cash back and card rate shows its as-of date. Tax and shipping aren&rsquo;t included. Cash back and card rewards arrive later, and Rakuten and your card issuer decide what they pay.</p></details>
+        <details><summary>What do you store about me?</summary><p>No account and no card numbers. Your card list stays in your browser. Your search goes to our price source, and your internet address is used briefly to limit repeat searches. <a class="more" href="/privacy">Read the privacy page</a></p></details>
         <details><summary>Is it free? How does it make money?</summary><p>It&rsquo;s free and makes no money. No ads, and Rakuten links go to Rakuten&rsquo;s own store page with no referral code.</p></details>
         <details><summary>What is Rewards not?</summary><p>A pre-purchase guide only. We don&rsquo;t track purchases or promise payouts. When data is missing, we say so.</p></details>
       </div>
@@ -176,7 +189,7 @@
 
   <section class="cta" aria-labelledby="cta-head">
     <div class="container cta__grid">
-      <div class="cta__shot"><img src="/home/img/receipt.jpg" width="1314" height="950" alt="The tool&rsquo;s receipt for Bose QuietComfort Headphones at Best Buy: $249.00 regular, minus the sale, Rakuten and Blue Cash Everyday, real price $191.04" loading="lazy"></div>
+      <div class="cta__shot"><img src="/home/img/receipt.jpg" width="1314" height="950" alt="The tool&rsquo;s receipt for Bose QuietComfort Headphones at Best Buy: $249.00 regular, minus the sale, Rakuten and Blue Cash Everyday, price after rewards $191.04" loading="lazy"></div>
       <div class="cta__text">
         <h2 id="cta-head">See the real price before you buy.</h2>
         <p class="lead">Free, with no sign-up and no card numbers.</p>
@@ -204,9 +217,9 @@
       </div>
       <div>
         <p class="foot__head">Explore</p>
-        <ul class="foot__links"><li><a class="more" href="/app">Find my price</a></li><li><a class="more" href="#how">How it works</a></li><li><a class="more" href="#compare">Compare</a></li><li><a class="more" href="#faq">Questions</a></li></ul>
+        <ul class="foot__links"><li><a class="more" href="/app">Find my price</a></li><li><a class="more" href="/stores">Stores</a></li><li><a class="more" href="#how">How it works</a></li><li><a class="more" href="#compare">Compare</a></li><li><a class="more" href="#faq">Questions</a></li><li><a class="more" href="/privacy">Privacy</a></li><li><a class="more" href="https://github.com/siddhidesign/rewards-ai/issues" target="_blank" rel="noopener noreferrer">Report a wrong price</a></li></ul>
       </div>
-      <p class="foot__legal">Prices, cash back and card rates change. Confirm with the store, Rakuten and your card issuer before you buy. Not financial advice.</p>
+      <p class="foot__legal">Prices, cash back and card rates change. Confirm with the store, Rakuten and your card issuer before you buy. Prices are before tax and shipping. Not financial advice. Rewards is not affiliated with Rakuten, these stores or any card issuer.</p>
     </div>
     <p class="mast mast--foot" aria-hidden="true"></p>
     <p class="foot__base">Designed and built by Siddhi. &copy; 2026 Rewards.</p>

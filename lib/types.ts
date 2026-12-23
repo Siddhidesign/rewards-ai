@@ -18,6 +18,8 @@ export interface CardRate {
   pct: number;
   /** Short condition shown to the visitor, e.g. "up to $6,000 a year". */
   note?: string;
+  /** The rate stops at this much spending per period; the rest earns the base rate. */
+  cap?: number;
 }
 
 export interface Card {
@@ -64,6 +66,8 @@ export interface Offer {
   listPrice?: number;
   url: string;
   image?: string;
+  /** Proof that this site found the offer, checked before an AI note is written about it. */
+  sig?: string;
 }
 
 /** How sure we are about a number, shown next to it. */

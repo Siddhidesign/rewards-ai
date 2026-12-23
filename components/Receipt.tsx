@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Confidence, Explanation, Sources, StackedOffer } from "@/lib/types";
-import { Arrow, Check, ConfidenceChip, CountTo, Info, money, StoreLogo, timeAgo } from "./parts";
+import { Arrow, Check, CONF, ConfidenceChip, CountTo, Info, money, StoreLogo, timeAgo } from "./parts";
 
 interface Line {
   id: string;
@@ -11,6 +11,8 @@ interface Line {
   amt: number;
   kind: "base" | "minus" | "sub";
   conf?: Confidence;
+  /** Replaces the confidence word: a live price is as Google lists it, not something we verified. */
+  confLabel?: string;
   source?: { name: string; when?: string; href?: string; hrefLabel?: string; note?: string };
 }
 
@@ -32,11 +34,12 @@ export function Receipt(props: {
   const lines = useMemo<Line[]>(() => {
     const priceSrc = { name: sources.prices.name, when: timeAgo(sources.prices.fetchedAt), href: r.offer.url, hrefLabel: `Open ${r.offer.storeName}` };
     const l: Line[] = [];
+    const live = sources.prices.live ? { conf: "verified" as const, confLabel: "Live" } : { conf: "estimate" as const, confLabel: "Sample" };
     if (was) {
-      l.push({ id: "reg", label: "Regular price", amt: was, kind: "base", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
-      l.push({ id: "sale", label: `${r.offer.storeName} sale`, pct: `${Math.round(((was - r.offer.price) / was) * 100)}%`, amt: was - r.offer.price, kind: "minus", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
+      l.push({ id: "reg", label: "Regular price", amt: was, kind: "base", ...live, source: priceSrc });
+      l.push({ id: "sale", label: `${r.offer.storeName} sale`, pct: `${Math.round(((was - r.offer.price) / was) * 100)}%`, amt: was - r.offer.price, kind: "minus", ...live, source: priceSrc });
     }
-    l.push({ id: "pay", label: "You pay at checkout", amt: r.offer.price, kind: was ? "sub" : "base", conf: sources.prices.live ? "verified" : "estimate", source: priceSrc });
+    l.push({ id: "pay", label: "You pay at checkout", amt: r.offer.price, kind: was ? "sub" : "base", ...live, source: priceSrc });
     l.push({
       id: "rak", label: "Rakuten cash back", pct: `${r.rakuten.pct}%`, amt: r.rakuten.dollars, kind: "minus", conf: r.rakuten.status,
       source: r.rakuten.status === "unknown"
@@ -46,7 +49,7 @@ export function Receipt(props: {
     if (r.card)
       l.push({
         id: "card", label: r.card.card.name, pct: `${r.card.pct}%`, amt: r.card.dollars, kind: "minus", conf: r.card.card.generic || r.card.card.unconfirmed ? "estimate" : sources.cards.status,
-        source: { name: sources.cards.name, when: sources.cards.asOf, note: [r.card.card.generic ? "Many no-fee cards pay a flat 2%. Pick your own cards for an exact rate." : r.card.card.unconfirmed, r.card.note && `Applies ${r.card.note}.`, r.card.card.currency === "points" ? "Points counted at 1 cent each." : ""].filter(Boolean).join(" ") || undefined },
+        source: { name: sources.cards.name, when: sources.cards.asOf, note: [r.card.card.generic ? "Many no-fee cards pay a flat 2%. Pick your own cards for an exact rate." : r.card.card.unconfirmed, r.card.note && `${r.card.note.charAt(0).toUpperCase()}${r.card.note.slice(1)}.`, r.card.card.currency === "points" ? "Points counted at 1 cent each." : ""].filter(Boolean).join(" ") || undefined },
       });
     return l;
   }, [r, sources, was]);
@@ -82,7 +85,7 @@ export function Receipt(props: {
             <div className="store-name">{r.offer.storeName}</div>
             <div className="muted small">{r.offer.title}</div>
           </div>
-          <span className="tag good">{usingMyCards ? "Best with your cards" : "Lowest real price"}</span>
+          <span className="tag good">{usingMyCards ? "Best with your cards" : "Lowest after rewards"}</span>
         </header>
 
         <ul className="rc-lines">
@@ -96,10 +99,10 @@ export function Receipt(props: {
                 <button
                   className={`src-btn${open === l.id ? " on" : ""}`}
                   aria-expanded={open === l.id}
-                  aria-label={`Where ${l.label} comes from`}
+                  aria-label={`${l.confLabel ?? CONF[l.conf ?? "unknown"].label}. Where ${l.label} comes from`}
                   onClick={() => setOpen(open === l.id ? null : l.id)}
                 >
-                  {l.conf && <ConfidenceChip c={l.conf} />}
+                  {l.conf && <ConfidenceChip c={l.conf} label={l.confLabel} />}
                   <Info />
                 </button>
                 <span className={`rc-amt${l.kind === "minus" ? (l.amt > 0 ? " save" : " none") : ""}`}>
@@ -120,10 +123,10 @@ export function Receipt(props: {
         </ul>
 
         <div className="rc-total" style={{ animationDelay: `${160 + lines.length * 140}ms` }}>
-          <span>Your real price</span>
+          <span>{usingMyCards && r.card ? "Your price after rewards" : r.card ? "Price with any 2% card" : "Price after rewards"}</span>
           <span className="rc-final"><CountTo from={top} to={r.finalPrice} ms={1100} /></span>
         </div>
-        <p className="rc-later muted small">{money(r.rakuten.dollars + (r.card?.dollars ?? 0))} of that comes back after you buy, from Rakuten and your card.</p>
+        <p className="rc-later muted small">{money(r.rakuten.dollars + (r.card?.dollars ?? 0))} of that comes back later, from {r.rakuten.dollars ? "Rakuten and your card" : "your card"}. It isn't guaranteed. Before tax and shipping.</p>
 
         {complete && (
           <div className="stamp" role="status">

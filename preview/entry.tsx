@@ -16,14 +16,13 @@ let scenario: Scenario = "normal";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const api: Api = {
-  async search(q, cardIds) {
+  async search(q) {
     await wait(scenario === "slow" ? 60000 : 450);
     if (scenario === "down") throw new Error("The price source did not answer, so we have no prices to show. Nothing was guessed.");
     const fetchedAt = new Date(Date.now() - (scenario === "stale" ? 7 * 3600e3 : 4 * 60e3));
     return buildResponse({
       query: q,
       offers: demoOffers(q),
-      cardIds,
       mode: "demo",
       fetchedAt,
       priceSourceName: "Sample prices (Google Shopping on the live site)",
@@ -79,10 +78,22 @@ function Switcher() {
   );
 }
 
+/** The search typed on another preview page, once. */
+function handedOver(): string | undefined {
+  try {
+    const q = sessionStorage.getItem("preview.q");
+    sessionStorage.removeItem("preview.q");
+    return q || undefined;
+  } catch {
+    return undefined;
+  }
+}
+const FIRST_SEARCH = new URLSearchParams(location.search).get("q") || handedOver();
+
 /* The live site has two pages, / and /app. The preview swaps between them in place. */
 function Site() {
   // The home page is static HTML (public/home). The preview opens straight on the tool, reading ?q= like /app does.
-  const q0 = new URLSearchParams(location.search).get("q") || undefined;
+  const q0 = FIRST_SEARCH;
   const [view, setView] = useState<{ page: "home" | "app"; q?: string; n: number }>({ page: "app", q: q0, n: 0 });
   const goto = (page: "home" | "app", q?: string) => {
     scenario = "normal";

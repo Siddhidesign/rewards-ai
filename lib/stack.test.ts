@@ -112,3 +112,18 @@ describe("checkStatus", () => {
     expect(checkStatus("2026-12-23", 7, new Date("2026-12-31T00:00:01Z"))).toBe("estimate");
   });
 });
+
+describe("spending caps", () => {
+  const at = (price: number, card: string, storeName = "Best Buy") => stackOffer({ title: "Refrigerator", storeName, price, url: "" }, [card]).card!;
+  it("pays the high rate only up to the cap", () => {
+    expect(at(8000, "amex-blue-cash-everyday").dollars).toBe(200);
+    expect(at(8000, "amex-blue-cash-everyday").pct).toBe(2.5);
+    expect(at(8000, "amex-blue-cash-everyday").note).toBe("3% on the first $6,000, then 1%");
+    expect(at(2000, "citi-custom-cash", "Home Depot").dollars).toBe(40);
+  });
+  it("leaves smaller purchases alone and lets an uncapped card win a big one", () => {
+    expect(at(200, "amex-blue-cash-everyday").dollars).toBe(6);
+    expect(bestCard(200, "online_retail", ["amex-blue-cash-everyday", "citi-double-cash"])!.card.id).toBe("amex-blue-cash-everyday");
+    expect(bestCard(20000, "online_retail", ["amex-blue-cash-everyday", "citi-double-cash"])!.card.id).toBe("citi-double-cash");
+  });
+});
