@@ -26,6 +26,16 @@ describe("AI notes (the first two are based on real Haiku answers, Dec 23)", () 
     expect(noteProblem(good, s)).toBeNull();
     expect(noteProblem(templateExplanation(s), s)).toBeNull();
   });
+  it("rejects Rakuten where it pays nothing, and rankings the AI cannot know (real Haiku answers, Dec 23)", () => {
+    const target = stackOffer({ title: "Sony WH-1000XM5 Headphones", storeName: "Target", price: 399.99, url: "" }, ["citi-double-cash"]);
+    expect(target.rakuten.dollars).toBe(0);
+    const viaRakuten = "Open Target through Rakuten, then pay with your Citi Double Cash card to reach a final price of $391.99.";
+    expect(noteProblem(viaRakuten, target)).toContain("Rakuten");
+    const ranked = "Pay with your Citi Double Cash card to earn $8.00, which brings it to $391.99. This card gives you the lowest final price at this store.";
+    expect(noteProblem(ranked, target)).toContain("did not check");
+    expect(noteProblem("Pay with your Citi Double Cash card at Target to earn 2% back, for a final price of $391.99.", target)).toBeNull();
+    expect(noteProblem(templateExplanation(target), target)).toBeNull();
+  });
   it("checks prices written without a dollar sign", () => {
     expect(checkNumbers("Pay 398.00 and end at 350.00.", s)).toEqual({ checked: 2, invented: ["350.00"] });
   });

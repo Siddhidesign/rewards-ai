@@ -42,13 +42,19 @@ const DRAFTING = /\b(wait|let me|correct(ed|ion|ing)|(need|have) to (correct|che
 /** Rakuten and the card are both used, so a note must never set one against the other. */
 const AGAINST_RAKUTEN = /\b(beat(s|ing)?|better than|instead of|rather than|higher than|more than|over)\b.{0,50}\brakuten\b/i;
 
+/** The AI sees one store and one card, so it cannot know how they rank. */
+const RANKING = /\b(best|lowest|cheapest|highest|unbeatable|wins?|winner|winning)\b/i;
+
 /** Why a note is not fit to show, or null when it is. Numbers are checked apart, by checkNumbers. */
 export function noteProblem(text: string, s: StackedOffer): string | null {
-  // A product may be called anything, so its name is not judged.
-  const own = text.replaceAll(s.offer.title, "it");
+  // Products, stores and cards may be called anything ("Best Buy"), so their names are not judged.
+  const names = [s.offer.title, s.offer.storeName, s.card?.card.name].filter((n) => n !== undefined);
+  const own = names.reduce((t, n) => t.replaceAll(n, "it"), text);
   if (/\n/.test(own) || DRAFTING.test(own)) return "The AI showed its drafts";
   if (own.split(/\s+/).length > MAX_WORDS) return "The AI note was too long";
   if (!text.includes(money(s.finalPrice))) return "The AI left out the final price";
   if (s.rakuten.dollars > 0 && (!/rakuten/i.test(own) || AGAINST_RAKUTEN.test(own))) return "The AI got the Rakuten step wrong";
+  if (s.rakuten.dollars <= 0 && /rakuten/i.test(own)) return "The AI mentioned Rakuten, which pays nothing here";
+  if (RANKING.test(own)) return "The AI made a claim we did not check";
   return null;
 }
