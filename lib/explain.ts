@@ -15,7 +15,7 @@ export function usesOnlyKnownNumbers(text: string, s: StackedOffer): boolean {
   return checkNumbers(text, s).invented.length === 0;
 }
 
-/** Lists the $ and % figures in the text and any that are not in our data. */
+/** Lists the $ and % figures in the text, prices written without a $, and any that are not in our data. */
 export function checkNumbers(text: string, s: StackedOffer): { checked: number; invented: string[] } {
   const known = new Set<string>();
   const add = (n: number) => {
@@ -29,6 +29,26 @@ export function checkNumbers(text: string, s: StackedOffer): { checked: number; 
   // The card's own conditions ("up to $6,000 a year") are ours too.
   for (const f of s.card?.note?.match(/\d[\d,]*(?:\.\d+)?/g) ?? []) add(Number(f.replace(/,/g, "")));
 
-  const found = (text.match(/\$?\d[\d,]*(?:\.\d+)?(?:%|\s*(?:percent|dollars?|bucks|cents?)\b)?/gi) ?? []).filter((f) => /^\$|%$|[a-z]$/i.test(f));
+  const found = (text.match(/\$?\d[\d,]*(?:\.\d+)?(?:%|\s*(?:percent|dollars?|bucks|cents?)\b)?/gi) ?? []).filter((f) => /^\$|%$|[a-z]$|\.\d\d$/i.test(f));
   return { checked: found.length, invented: found.filter((f) => !known.has(f.replace(/[^\d.]/g, ""))) };
+}
+
+/** Longest note we show. The AI is asked for under 45 words. */
+const MAX_WORDS = 60;
+
+/** Signs that the AI is thinking out loud or showing a draft. */
+const DRAFTING = /\b(wait|let me|correct(ed|ion|ing)|(need|have) to (correct|check|fix)|(final|revised|updated) version|version below|on second thought|scratch that|draft)\b/i;
+
+/** Rakuten and the card are both used, so a note must never set one against the other. */
+const AGAINST_RAKUTEN = /\b(beat(s|ing)?|better than|instead of|rather than|higher than|more than|over)\b.{0,50}\brakuten\b/i;
+
+/** Why a note is not fit to show, or null when it is. Numbers are checked apart, by checkNumbers. */
+export function noteProblem(text: string, s: StackedOffer): string | null {
+  // A product may be called anything, so its name is not judged.
+  const own = text.replaceAll(s.offer.title, "it");
+  if (/\n/.test(own) || DRAFTING.test(own)) return "The AI showed its drafts";
+  if (own.split(/\s+/).length > MAX_WORDS) return "The AI note was too long";
+  if (!text.includes(money(s.finalPrice))) return "The AI left out the final price";
+  if (s.rakuten.dollars > 0 && (!/rakuten/i.test(own) || AGAINST_RAKUTEN.test(own))) return "The AI got the Rakuten step wrong";
+  return null;
 }
