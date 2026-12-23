@@ -1,5 +1,5 @@
 import { SearchIcon } from "./parts";
-import { CONTACT } from "./SiteFrame";
+import { EMAIL } from "./SiteFrame";
 
 /** What each part of the site sends or keeps. Update this when a data flow changes. */
 export function PrivacyPage() {
@@ -18,6 +18,7 @@ export function PrivacyPage() {
         <li><b>The winning result</b><span>To write the short note under a result, we send Anthropic the product, the store, the prices and the name of the one winning card. Not your card list, and nothing about who you are.</span></li>
         <li><b>Your internet address</b><span>Our server holds your IP address in memory to limit how many searches and notes one visitor can use a day. We do not save it to a database.</span></li>
         <li><b>Hosting logs</b><span>Vercel hosts this site and logs requests, including IP addresses and the page address, which contains your search.</span></li>
+        <li><b>Emails you send us</b><span>If you write to us, we get your email address and what you wrote. Our inbox is on Gmail, so Google holds it too. We use it only to answer you and fix the site.</span></li>
         <li><b>Fonts</b><span>The typeface loads from Google Fonts, so Google sees your IP address when a page opens.</span></li>
       </ul>
 
@@ -26,7 +27,7 @@ export function PrivacyPage() {
 
       <h2>Questions</h2>
       <p>
-        Ask on <a href={CONTACT} target="_blank" rel="noopener noreferrer">our public issues page</a>. Anyone can read what you post there, so leave out personal details.
+        Email <a href={`mailto:${EMAIL}`}>{EMAIL}</a>. You can also ask us to delete your emails.
       </p>
     </article>
   );
