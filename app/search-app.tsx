@@ -9,7 +9,7 @@ const api: Api = {
     const params = new URLSearchParams({ q, cards: cardIds.join(",") });
     const res = await fetch(`/api/search?${params}`);
     const body = await res.json();
-    if (!res.ok) throw new Error(body.error ?? "Something went wrong.");
+    if (!res.ok) throw Object.assign(new Error(body.error ?? "Something went wrong."), { code: body.code as string | undefined });
     return body as SearchResponse;
   },
   async explain(s) {

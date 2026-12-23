@@ -4,6 +4,7 @@ import { mergeStores, pickProduct, queryFromLink } from "@/lib/match";
 import { liveOffers, productStores } from "@/lib/prices";
 import { buildResponse } from "@/lib/respond";
 import type { Offer } from "@/lib/types";
+import { assertQuota, isRecent, LimitError, markLookedUp, takeVisitorLookup, visitorIp } from "@/lib/limits";
 
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
@@ -18,12 +19,23 @@ export async function GET(req: Request) {
   const query = (fromLink ?? typed).slice(0, 120);
 
   const key = process.env.SERPAPI_KEY;
+  // The live site never falls back to sample prices: without a key it says live prices are off.
+  if (!key && process.env.VERCEL_ENV === "production")
+    return NextResponse.json(
+      { error: "Live prices are switched off right now, so there is nothing to show. Nothing was guessed.", code: "no_prices" },
+      { status: 503 },
+    );
   let offers: Offer[];
   let alternatives: string[] | undefined;
   let missing: string[] | undefined;
   let fetchedAt = new Date();
   try {
     if (key) {
+      // A query looked up in the last few hours is served from cache: free, and never counted against anyone.
+      if (!isRecent(query)) {
+        await assertQuota(key);
+        takeVisitorLookup(visitorIp(req));
+      }
       const live = await liveOffers(query, key);
       // Name the product from the most relevant listing, then ask for every store selling it.
       // If the first product page lists no store we know, try the next-best product once.
@@ -45,10 +57,13 @@ export async function GET(req: Request) {
       alternatives = picked.alternatives;
       missing = picked.missing;
       fetchedAt = live.fetchedAt;
+      markLookedUp(query);
     } else {
       offers = demoOffers(query);
     }
-  } catch {
+  } catch (e) {
+    if (e instanceof LimitError)
+      return NextResponse.json({ error: e.message, code: e.code }, { status: 429, headers: { "cache-control": "no-store" } });
     return NextResponse.json(
       { error: "The price source did not answer, so we have no prices to show. Nothing was guessed.", code: "prices_down" },
       { status: 502 },
@@ -70,5 +85,8 @@ export async function GET(req: Request) {
       ? "No store we know sells this new under that name. Try the full product name."
       : `The demo has sample prices for ${DEMO_EXAMPLES.join(", ")}.`,
   });
-  return NextResponse.json(body);
+  // Live answers can be reused by Vercel's edge cache for an hour, so repeat searches skip the function entirely.
+  return NextResponse.json(body, {
+    headers: { "cache-control": key ? "public, s-maxage=3600, stale-while-revalidate=18000" : "no-store" },
+  });
 }

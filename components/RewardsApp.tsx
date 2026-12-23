@@ -6,6 +6,14 @@ import { ChecksPanel, WorkingLog } from "./Checks";
 import { Receipt } from "./Receipt";
 import { CardArt, Check, Logo, money, SearchIcon, StoreLogo, timeAgo } from "./parts";
 
+/** Titles for errors the server names with a code; anything else reads as the price source being down. */
+const ERROR_TITLES: Record<string, string> = {
+  link: "We can't read that link yet",
+  quota: "Live prices are paused for this month",
+  visitor_limit: "That's today's limit for new products",
+  no_prices: "Live prices are off right now",
+};
+
 export interface Api {
   search(q: string, cardIds: string[]): Promise<SearchResponse>;
   explain(s: StackedOffer): Promise<Explanation>;
@@ -53,6 +61,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
   const [data, setData] = useState<SearchResponse | null>(null);
   const [note, setNote] = useState<Explanation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string | undefined>();
   const [loading, setLoading] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -103,6 +112,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
     } catch (e) {
       setData(null);
       setError(e instanceof Error ? e.message : "Something went wrong.");
+      setErrorCode((e as { code?: string }).code);
     } finally {
       setLoading(null);
     }
@@ -193,9 +203,9 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
           {!loading && error && (
             <StateCard
               tone="bad"
-              title={error.includes("link") ? "We can't read that link yet" : "The price source did not answer"}
-              body={error.includes("link") ? error : `${error} We would rather show nothing than an old or made-up price.`}
-              actions={<button className="btn primary" onClick={() => void search(query)}>Try again</button>}
+              title={ERROR_TITLES[errorCode ?? ""] ?? "The price source did not answer"}
+              body={errorCode && ERROR_TITLES[errorCode] ? error : `${error} We would rather show nothing than an old or made-up price.`}
+              actions={errorCode === "quota" || errorCode === "visitor_limit" || errorCode === "no_prices" ? undefined : <button className="btn primary" onClick={() => void search(query)}>Try again</button>}
             />
           )}
 

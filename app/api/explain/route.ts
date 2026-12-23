@@ -1,6 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { NextResponse } from "next/server";
 import { checkNumbers, templateExplanation } from "@/lib/explain";
+import { takeAiNote, visitorIp } from "@/lib/limits";
 import type { Explanation, StackedOffer } from "@/lib/types";
 
 const SYSTEM = `You explain a shopping result on a price-comparison site in plain, friendly English.
@@ -11,9 +12,13 @@ Do not give financial advice or tell anyone to open a new card. No markdown, no 
 const reply = (e: Explanation) => NextResponse.json(e);
 
 export async function POST(req: Request) {
-  const s = (await req.json()) as StackedOffer;
+  const s = (await req.json().catch(() => null)) as StackedOffer | null;
+  if (!s?.offer || typeof s.offer.price !== "number" || typeof s.finalPrice !== "number" || !s.rakuten)
+    return NextResponse.json({ error: "Not a result we can explain." }, { status: 400 });
   const fallback = templateExplanation(s);
   if (!process.env.ANTHROPIC_API_KEY) return reply({ text: fallback, source: "template", check: { checked: 0, invented: [], reason: "AI is off on this site" } });
+
+  if (!takeAiNote(visitorIp(req))) return reply({ text: fallback, source: "template", check: { checked: 0, invented: [], reason: "Daily AI note limit reached" } });
 
   const facts = {
     store: s.offer.storeName,

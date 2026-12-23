@@ -173,7 +173,13 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
       image: r.thumbnail,
     });
   }
-  const missing = [...qm].filter((m) => !modelWords(anchorTitle).has(m));
+  // A catalog number (LEGO 10311) that store titles leave out is not a different size: when other listings
+  // name the same product with that number, the anchor is that product, so no warning.
+  const anchorNames = words(anchorTitle).filter((w) => !/\d/.test(w));
+  const confirmedCode = (m: string) =>
+    /^\d{4,}$/.test(m) &&
+    rows.some((r) => modelWords(r.title ?? "").has(m) && overlap(anchorNames, words(r.title ?? "")) >= 0.8);
+  const missing = [...qm].filter((m) => !modelWords(anchorTitle).has(m) && !confirmedCode(m));
   return {
     offers: dropOutliers(offers, dropped), alternatives, dropped,
     anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token },

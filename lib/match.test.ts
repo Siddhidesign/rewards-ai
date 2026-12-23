@@ -80,3 +80,19 @@ describe("closest match", () => {
     expect(p.missing).toEqual(["81"]);
   });
 });
+
+describe("catalog numbers", () => {
+  it("does not warn when stores leave out a LEGO set number other listings confirm", () => {
+    const p = pickProduct("lego botanicals orchid 10311", [
+      { source: "Target", title: "LEGO Botanicals Orchid", extracted_price: 49.99, multiple_sources: true, immersive_product_page_token: "t1" },
+      { source: "Mercari", title: "LEGO Botanicals Orchid Building Set 10311 - New Toys & Collectibles", extracted_price: 40 },
+    ], { anyStoreAnchor: true });
+    expect(p.missing).toBeUndefined();
+  });
+  it("still warns about a missing size", () => {
+    const p = pickProduct("Stanley Quencher 40 oz", [
+      { source: "Target", title: "Stanley Quencher H2.0 30 oz", extracted_price: 35, multiple_sources: true, immersive_product_page_token: "t2" },
+    ], { anyStoreAnchor: true });
+    expect(p.missing).toEqual(["40"]);
+  });
+});
