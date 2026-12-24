@@ -47,7 +47,6 @@ function faceTexture(spec, renderer) {
   g.globalAlpha = 0.75; g.font = '500 42px Sora'; g.textAlign = 'right'; g.fillText(spec.tag, cw - pad, pad + 40);
   g.globalAlpha = 1; g.textAlign = 'left'; g.font = '700 150px Sora';
   g.fillText(spec.amount, pad - 6, pad + 40 + 170);
-  if (spec.foot) { g.font = '500 42px Sora'; g.globalAlpha = 0.75; g.fillText(spec.foot[0], pad, ch - pad); g.globalAlpha = 1; g.font = '700 64px Sora'; g.textAlign = 'right'; g.fillText(spec.foot[1], cw - pad, ch - pad + 4); }
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   return t;
@@ -101,7 +100,7 @@ function start() {
       at: [-0.7, 1.25, -0.5], rot: [0.32, -0.5, 0.2] },
     { bg: '--color-mint', ink: '--color-ink', label: 'Rakuten cash back', tag: '1%', amount: '\u2212$1.99',
       at: [0.05, 0.0, 0], rot: [0.26, -0.4, 0.09] },
-    { bg: '--color-coral', ink: '--color-ink', label: 'Blue Cash Everyday', tag: '3%', amount: '\u2212$5.97', foot: ['After rewards', '$191.04'],
+    { bg: '--color-coral', ink: '--color-ink', label: 'Blue Cash Everyday', tag: '3%', amount: '\u2212$5.97',
       at: [0.7, -1.25, 0.5], rot: [0.2, -0.3, -0.03] },
   ];
   const rig = new Group(); scene.add(rig);

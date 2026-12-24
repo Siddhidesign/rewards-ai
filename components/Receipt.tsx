@@ -28,8 +28,8 @@ export function Receipt(props: {
   const [open, setOpen] = useState<string | null>(null);
   const [done, setDone] = useState<boolean[]>([]);
   const was = r.offer.listPrice;
-  const top = was ?? r.offer.price;
-  const kept = top - r.finalPrice;
+  const back = r.totalSaved;
+  const from = [r.rakuten.dollars > 0 && "Rakuten", r.card && r.card.dollars > 0 && "your card"].filter(Boolean).join(" and ");
 
   const lines = useMemo<Line[]>(() => {
     const priceSrc = { name: sources.prices.name, when: timeAgo(sources.prices.fetchedAt), href: r.offer.url, hrefLabel: `Open ${r.offer.storeName}` };
@@ -123,15 +123,23 @@ export function Receipt(props: {
         </ul>
 
         <div className="rc-total" style={{ animationDelay: `${160 + lines.length * 140}ms` }}>
-          <span>{usingMyCards && r.card ? "Your price after rewards" : r.card ? "Price with any 2% card" : "Price after rewards"}</span>
-          <span className="rc-final"><CountTo from={top} to={r.finalPrice} ms={1100} /></span>
+          <div>
+            <span className="rc-total-label">Pay at checkout</span>
+            <span className="rc-final now">{money(r.offer.price)}</span>
+          </div>
+          {back > 0 && (
+            <div>
+              <span className="rc-total-label">{r.card?.card.generic ? "After rewards, any 2% card" : "After rewards"}</span>
+              <span className="rc-final"><CountTo from={r.offer.price} to={r.finalPrice} ms={1100} /></span>
+            </div>
+          )}
         </div>
-        <p className="rc-later muted small">{money(r.rakuten.dollars + (r.card?.dollars ?? 0))} of that comes back later, from {r.rakuten.dollars ? "Rakuten and your card" : "your card"}. It isn't guaranteed. Before tax and shipping.</p>
+        <p className="rc-later muted small">{back > 0 ? `You get ${money(back)} back later, from ${from}. It isn't guaranteed.` : "No cash back or card rewards here."} Before tax and shipping.</p>
 
-        {complete && (
+        {complete && back > 0 && (
           <div className="stamp" role="status">
-            <span>You keep</span>
-            <b>{money(kept)}</b>
+            <span>You get back</span>
+            <b>{money(back)}</b>
           </div>
         )}
         <div className="zigzag" aria-hidden="true" />
@@ -165,7 +173,7 @@ export function Receipt(props: {
           <span className={`ai-badge ${note?.source === "ai" ? "ai" : "plain"}`}>{note?.source === "ai" ? "AI" : "Plain"}</span>
           <p>{note ? note.text : <span className="line-skel" />}</p>
         </div>
-        {complete && <p className="peak-line">Nice. That is {Math.round((kept / top) * 100)}% under the {was ? "regular" : "store"} price.</p>}
+        {complete && <p className="peak-line">{back > 0 ? `Nice. ${money(r.offer.price)} now, ${money(back)} back later.` : `Nice. You pay ${money(r.offer.price)}.`}</p>}
         {r.card?.card.caveat && <p className="muted small">{r.card.card.caveat}</p>}
       </section>
     </article>

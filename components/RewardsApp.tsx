@@ -35,8 +35,8 @@ interface Props {
 }
 
 const CARDS_KEY = "rewards.myCards";
-const TALLY_KEY = "rewards.tally";
-const MILESTONES = [25, 100, 250, 500];
+/** v2 counts cash back and card rewards only. The first version also counted the store's own sale. */
+const TALLY_KEY = "rewards.tally.v2";
 
 interface Tally {
   found: number;
@@ -111,8 +111,7 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
         const key = term.toLowerCase();
         const t = tallyRef.current;
         if (!t.queries.includes(key)) {
-          const kept = (best.offer.listPrice ?? best.offer.price) - best.finalPrice;
-          updateTally({ ...t, found: t.found + Math.max(0, kept), queries: [...t.queries, key].slice(-200) });
+          updateTally({ ...t, found: t.found + best.totalSaved, queries: [...t.queries, key].slice(-200) });
         }
       }
     } catch (e) {
@@ -391,13 +390,9 @@ function CardPicker(props: { cards: Card[]; popularIds: string[]; selected: stri
 
 function SavingsPill({ tally }: { tally: Tally }) {
   if (tally.found <= 0) return null;
-  const next = MILESTONES.find((m) => m > tally.found) ?? MILESTONES[MILESTONES.length - 1];
-  const pct = Math.min(100, (tally.found / next) * 100);
   return (
-    <div className="pill" title={`${tally.smartBuys} finished. Counts savings found on this device, not money paid out.`}>
-      <span className="ring" style={{ ["--p" as string]: `${pct}` }} aria-hidden="true" />
-      <span><span className="strong num">{money(tally.found)}</span> <span className="muted">found</span></span>
-      <span className="muted small hide-sm">next goal {money(next)}</span>
+    <div className="pill" title={`${tally.smartBuys} finished. Cash back and card rewards found on this device, not money paid out. Store sales are not counted.`}>
+      <span><span className="strong num">{money(tally.found)}</span> <span className="muted">in rewards<span className="hide-sm"> found</span></span></span>
     </div>
   );
 }
