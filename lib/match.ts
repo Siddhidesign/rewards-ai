@@ -126,7 +126,7 @@ export interface Picked {
   /** Rows dropped, by reason, for the checks panel. */
   dropped: Record<string, number>;
   /** The product we chose, and its token for the every-store lookup when the search gave one. */
-  anchor?: { title: string; pageToken?: string };
+  anchor?: { title: string; pageToken?: string; image?: string };
   /** Sizes or model numbers the shopper typed that the chosen product does not have ("81"). */
   missing?: string[];
 }
@@ -219,7 +219,7 @@ export function pickProduct(query: string, rows: RawListing[], opts: { anyStoreA
   const missing = [...qm].filter((m) => !modelWords(anchorTitle).has(m) && !confirmedCode(m));
   return {
     offers: dropOutliers(offers, dropped), alternatives, dropped,
-    anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token },
+    anchor: { title: anchorTitle, pageToken: anchor.immersive_product_page_token, image: anchor.thumbnail },
     missing: missing.length ? missing : undefined,
   };
 }
@@ -265,6 +265,8 @@ export function mergeStores(picked: Picked, stores: StoreListing[]): Offer[] {
       price: s.extracted_price!,
       listPrice: typeof s.extracted_original_price === "number" && s.extracted_original_price > s.extracted_price! ? s.extracted_original_price : undefined,
       url: s.link ?? "",
+      // Store rows carry no photo, so they show the one of the product we chose.
+      image: picked.anchor?.image,
     });
   }
   return dropOutliers([...byStore.values()], picked.dropped);
