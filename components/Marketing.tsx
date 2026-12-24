@@ -10,7 +10,7 @@ import { rankOffers, cardRate } from "@/lib/stack";
 import type { Explanation } from "@/lib/types";
 import { ChecksPanel } from "./Checks";
 import { Receipt } from "./Receipt";
-import { Others } from "./RewardsApp";
+import { StoreList } from "./Compare";
 import { PriceDrop, TryTheMath } from "./Story";
 import { Suggestions, WorkTrail } from "./Hero";
 import { CardArt, Check, Cross, Logo, money, SearchIcon, StoreLogo } from "./parts";
@@ -403,7 +403,7 @@ function Tour({ data, best, note }: ReturnType<typeof useSample>) {
               </ol>
             </section>
           )}
-          {t === "Every store" && <Others best={best} others={data.results.slice(1)} />}
+          {t === "Every store" && <StoreList results={data.results} picked={best.offer.storeName} />}
           {t === "Sources and checks" && <ChecksPanel data={data} note={note} />}
         </div>
       </div>

@@ -3,11 +3,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Card, Explanation, SearchResponse, StackedOffer } from "@/lib/types";
 import { templateExplanation } from "@/lib/explain";
-import { rankOffers } from "@/lib/stack";
+import { rankOffers, resultKey } from "@/lib/stack";
 import { ChecksPanel, WorkingLog } from "./Checks";
+import { CardPicker, ProductPhoto, StoreList, StoreStrip } from "./Compare";
 import { Receipt } from "./Receipt";
 import { DISCLAIMER, FooterLinks } from "./SiteFrame";
-import { CardArt, Check, Logo, money, SearchIcon, StoreLogo, timeAgo } from "./parts";
+import { Check, Logo, money, reducedMotion, SearchIcon, timeAgo } from "./parts";
 
 /** Titles for errors the server names with a code; anything else reads as the price source being down. */
 const ERROR_TITLES: Record<string, string> = {
@@ -58,6 +59,15 @@ function save(key: string, v: unknown) {
   } catch {}
 }
 
+/** One line for screen readers when the receipt changes. */
+function spoken(s: StackedOffer, best: StackedOffer) {
+  const more = s.finalPrice - best.finalPrice;
+  const rank = s === best ? "Lowest." : more >= 0.005 ? `${money(more)} more than ${best.offer.storeName}.` : `Same price as ${best.offer.storeName}.`;
+  return `${s.offer.storeName}: ${money(s.offer.price)} at checkout, ${money(s.finalPrice)} after rewards. ${rank}`;
+}
+
+const smooth = (): ScrollBehavior => (reducedMotion() ? "auto" : "smooth");
+
 export default function RewardsApp({ api, cards, popularCardIds, examples, initialQuery, onHome }: Props) {
   const [query, setQuery] = useState("");
   const [myCards, setMyCards] = useState<string[]>([]);
@@ -65,12 +75,18 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
   const [found, setFound] = useState<SearchResponse | null>(null);
   // Cards are matched to offers here, in the browser, so the list a visitor picks never leaves it.
   const data = useMemo(() => found && { ...found, results: rankOffers(found.results.map((r) => r.offer), myCards) }, [found, myCards]);
-  const [note, setNote] = useState<Explanation | null>(null);
+  /** The store the visitor tapped. Without one, the receipt shows the lowest. */
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [moved, setMoved] = useState<string | null>(null);
+  const [say, setSay] = useState("");
+  /** The AI writes one note per search, about one store and card. Every other receipt gets the plain note. */
+  const [aiNote, setAiNote] = useState<{ about: string; note: Explanation | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | undefined>();
   const [loading, setLoading] = useState<string | null>(null);
-  const [pickerOpen, setPickerOpen] = useState(false);
   const resultsRef = useRef<HTMLDivElement>(null);
+  const compareRef = useRef<HTMLDivElement>(null);
+  const searchNo = useRef(0);
   const tallyRef = useRef(tally);
   tallyRef.current = tally;
 
@@ -93,21 +109,30 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
     setQuery(term);
     setLoading(term);
     setError(null);
-    setNote(null);
-    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    setAiNote(null);
+    setChosen(null);
+    setMoved(null);
+    setSay("");
+    const no = ++searchNo.current;
+    requestAnimationFrame(() => resultsRef.current?.scrollIntoView({ behavior: smooth(), block: "start" }));
     const started = Date.now();
     try {
       const body = await api.search(term);
       // Keep the working log up long enough to read; the first feedback is instant.
       const wait = Math.max(0, 1500 - (Date.now() - started));
       await new Promise((r) => setTimeout(r, wait));
+      if (no !== searchNo.current) return;
       setFound(body);
       const best = rankOffers(body.results.map((r) => r.offer), cardIds)[0];
       if (best) {
+        const about = resultKey(best);
+        setAiNote({ about, note: null });
+        setSay(spoken(best, best));
+        const show = (note: Explanation) => { if (no === searchNo.current) setAiNote({ about, note }); };
         api
           .explain(best)
-          .then(setNote)
-          .catch(() => setNote({ text: "", source: "template", check: { checked: 0, invented: [], reason: "The note failed" } }));
+          .then(show)
+          .catch(() => show({ text: templateExplanation(best), source: "template", check: { checked: 0, invented: [], reason: "The note failed" } }));
         const key = term.toLowerCase();
         const t = tallyRef.current;
         if (!t.queries.includes(key)) {
@@ -115,11 +140,12 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
         }
       }
     } catch (e) {
+      if (no !== searchNo.current) return;
       setFound(null);
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setErrorCode((e as { code?: string }).code);
     } finally {
-      setLoading(null);
+      if (no === searchNo.current) setLoading(null);
     }
   }
 
@@ -134,20 +160,49 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
     const next = myCards.includes(id) ? myCards.filter((c) => c !== id) : [...myCards, id];
     setMyCards(next);
     save(CARDS_KEY, next);
-    // The receipt updates in place. Its note is rebuilt from the numbers; the AI only writes one per search.
-    const best = found && rankOffers(found.results.map((r) => r.offer), next)[0];
-    if (best) setNote({ text: templateExplanation(best), source: "template", check: { checked: 0, invented: [], reason: "You changed your cards" } });
+    if (!found) return;
+    const ranked = rankOffers(found.results.map((r) => r.offer), next);
+    const shown = ranked.find((r) => r.offer.storeName === chosen) ?? ranked[0];
+    if (!shown) return;
+    if (picked && shown.offer.storeName !== picked.offer.storeName) setMoved(`${shown.offer.storeName} is now lowest${next.length ? " with your cards" : ""}.`);
+    setSay(spoken(shown, ranked[0]));
+  }
+
+  function pickStore(name: string) {
+    const s = data?.results.find((r) => r.offer.storeName === name);
+    if (!data || !s) return;
+    setChosen(s === data.results[0] ? null : name);
+    setMoved(null);
+    setSay(spoken(s, data.results[0]));
+  }
+
+  /** On one column the full list sits far below the receipt, so bring the receipt back into view. */
+  function pickFromList(name: string) {
+    pickStore(name);
+    if (window.matchMedia("(max-width: 860px)").matches) compareRef.current?.scrollIntoView({ behavior: smooth(), block: "start" });
+  }
+
+  function backToLowest() {
+    if (best) pickStore(best.offer.storeName);
+    // The button goes away, so the receipt takes its focus.
+    compareRef.current?.querySelector<HTMLElement>("[data-receipt]")?.focus({ preventScroll: true });
   }
 
   function home() {
     setFound(null);
     setError(null);
     setQuery("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: smooth() });
   }
 
   const best = data?.results[0];
-  const others = data?.results.slice(1) ?? [];
+  const picked = data?.results.find((r) => r.offer.storeName === chosen) ?? best;
+  const photo = picked?.offer.image ?? data?.results.find((r) => r.offer.image)?.offer.image;
+  const note: Explanation | null = !picked
+    ? null
+    : aiNote?.about === resultKey(picked)
+      ? aiNote.note
+      : { text: templateExplanation(picked), source: "template", check: { checked: 0, invented: [], reason: picked === best ? "You changed your cards" : "You picked another store" } };
   const inResults = !!(loading || data || error);
 
   return (
@@ -206,8 +261,9 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
       </section>
 
       <div ref={resultsRef} className="results-anchor" />
+      <p className="sr-only" role="status">{loading ? "" : say}</p>
       {inResults && (
-        <section className="band results" aria-live="polite">
+        <section className="band results">
           {loading && <WorkingLog query={loading} />}
 
           {!loading && error && (
@@ -241,11 +297,12 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
             />
           )}
 
-          {!loading && data && best && (
+          {!loading && data && best && picked && (
             <>
               <div className="product-head">
-                <div>
-                  <h2>{best.offer.title}</h2>
+                {photo && <ProductPhoto key={photo} src={photo} />}
+                <div className="grow">
+                  <h1 className="product-title">{best.offer.title}</h1>
                   <p className="muted">
                     {data.storesChecked} stores, {myCards.length ? `your ${myCards.length} card${myCards.length > 1 ? "s" : ""}` : "any 2% card"}, checked {timeAgo(data.sources.prices.fetchedAt)}
                   </p>
@@ -258,12 +315,14 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
               )}
 
               {data.alternatives && (
-                <div className="chips alt" aria-label="Other products">
-                  <span className="muted">Not this one?</span>
-                  {data.alternatives.map((a) => (
-                    <button key={a} type="button" className="chip" onClick={() => void search(a)}>{a}</button>
-                  ))}
-                </div>
+                <details className="wrong">
+                  <summary>Wrong product?</summary>
+                  <div className="chips alt">
+                    {data.alternatives.map((a) => (
+                      <button key={a} type="button" className="chip" onClick={() => void search(a)}>{a}</button>
+                    ))}
+                  </div>
+                </details>
               )}
 
               {data.stale && (
@@ -273,18 +332,22 @@ export default function RewardsApp({ api, cards, popularCardIds, examples, initi
                 </div>
               )}
 
-              <div className="grid">
+              <div className="grid" ref={compareRef}>
+                {data.results.length > 1 && <StoreStrip results={data.results} picked={picked.offer.storeName} onPick={pickStore} />}
                 <Receipt
-                  r={best}
+                  r={picked}
+                  best={best}
+                  onBackToBest={backToLowest}
+                  moved={moved}
+                  picker={<CardPicker r={picked} cards={cards} popularIds={popularCardIds} selected={myCards} toggle={toggleCard} />}
                   sources={data.sources}
                   usingMyCards={myCards.length > 0}
                   note={note}
                   onDone={() => updateTally({ ...tallyRef.current, smartBuys: tallyRef.current.smartBuys + 1 })}
                 />
                 <aside className="side">
+                  {data.results.length > 1 && <StoreList results={data.results} picked={picked.offer.storeName} onPick={pickFromList} />}
                   <ChecksPanel data={data} note={note} />
-                  <CardPicker cards={cards} popularIds={popularCardIds} selected={myCards} open={pickerOpen} setOpen={setPickerOpen} toggle={toggleCard} />
-                  {others.length > 0 && <Others best={best} others={others} />}
                 </aside>
               </div>
             </>
@@ -314,77 +377,6 @@ function StateCard(props: { tone: "bad" | "ask" | "empty"; title: string; body: 
         {props.actions && <div className="state-actions">{props.actions}</div>}
       </div>
     </div>
-  );
-}
-
-export function Others({ best, others }: { best: StackedOffer; others: StackedOffer[] }) {
-  return (
-    <section className="panel">
-      <h3>Other stores</h3>
-      <ul className="others">
-        {others.map((o) => (
-          <li key={o.offer.storeName}>
-            <StoreLogo store={o.store} name={o.offer.storeName} size={40} />
-            <div className="grow">
-              <div className="strong">{o.offer.storeName}</div>
-              <div className="muted small">
-                {o.card ? o.card.card.name : "none of your cards work here"} · {o.rakuten.status === "unknown" ? "Rakuten unknown" : o.rakuten.pct > 0 ? `Rakuten ${o.rakuten.pct}%` : "no Rakuten"}
-              </div>
-            </div>
-            <div className="right">
-              <div className="strong num">{money(o.finalPrice)}</div>
-              <div className="muted small">+{money(o.finalPrice - best.finalPrice)} more</div>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
-
-function CardPicker(props: { cards: Card[]; popularIds: string[]; selected: string[]; open: boolean; setOpen: (v: boolean) => void; toggle: (id: string) => void }) {
-  const { cards, popularIds, selected, open, setOpen, toggle } = props;
-  const [all, setAll] = useState(false);
-  const list = all ? cards : cards.filter((c) => popularIds.includes(c.id) || selected.includes(c.id));
-  return (
-    <section className="panel">
-      <div className="panel-head">
-        <div>
-          <h3>{selected.length ? `Your cards (${selected.length})` : "Using any 2% card"}</h3>
-          <p className="muted small">{selected.length ? "We only pick from these." : "Add yours to see your real rate."}</p>
-        </div>
-        <button className="btn small" aria-expanded={open} onClick={() => setOpen(!open)}>
-          {open ? "Done" : selected.length ? "Edit" : "Add cards"}
-        </button>
-      </div>
-      {!open && selected.length > 0 && (
-        <div className="mini-cards">
-          {cards.filter((c) => selected.includes(c.id)).map((c) => (
-            <span key={c.id} className="mini"><CardArt card={c} />{c.name}</span>
-          ))}
-        </div>
-      )}
-      {open && (
-        <>
-          <ul className="card-list">
-            {list.map((c) => (
-              <li key={c.id}>
-                <label className="card-row">
-                  <CardArt card={c} />
-                  <span className="grow">
-                    <span className="strong">{c.name}</span>
-                    <span className="muted small"> {c.issuer}</span>
-                  </span>
-                  <input type="checkbox" checked={selected.includes(c.id)} onChange={() => toggle(c.id)} />
-                </label>
-              </li>
-            ))}
-          </ul>
-          {!all && <button className="link" onClick={() => setAll(true)}>Show all {cards.length} cards</button>}
-          <p className="muted small">Saved in this browser only. We never ask for card numbers.</p>
-        </>
-      )}
-    </section>
   );
 }
 

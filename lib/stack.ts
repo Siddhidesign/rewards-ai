@@ -87,6 +87,17 @@ export function stackOffer(offer: Offer, cardIds?: string[]): StackedOffer {
   };
 }
 
+/** What one card pays on a purchase, or null when the store does not take it. */
+export function cardAt(s: StackedOffer, card: Card): { pct: number; dollars: number; note?: string } | null {
+  if (s.store?.refuses?.includes(card.issuer)) return null;
+  return cardReward(card, s.store?.category ?? "online_retail", s.offer.price);
+}
+
+/** The same for two results that tell the visitor to do the same thing: same store, price, cash back and card. */
+export function resultKey(s: StackedOffer): string {
+  return [s.offer.storeName, s.offer.price, s.rakuten.pct, s.card?.card.id ?? "none"].join("|");
+}
+
 /** Stack every offer and sort by the real price, cheapest first. */
 export function rankOffers(offers: Offer[], cardIds?: string[]): StackedOffer[] {
   return offers
