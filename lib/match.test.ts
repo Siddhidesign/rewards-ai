@@ -65,6 +65,13 @@ describe("every store for one product", () => {
     expect(offers.map((o) => o.storeName).sort()).toEqual(["Best Buy", "Target"]);
     expect(p.dropped.used).toBe(1);
   });
+  it("gives every store row the photo of the chosen product", () => {
+    const p = pickProduct("Nintendo Switch 2", [
+      { source: "Target", title: "Nintendo Switch 2", extracted_price: 449.99, thumbnail: "https://encrypted-tbn0.gstatic.com/x" },
+    ]);
+    const offers = mergeStores(p, [{ name: "Best Buy", title: "Nintendo Switch 2", extracted_price: 449.99 }]);
+    expect(offers.map((o) => o.image)).toEqual(Array(2).fill("https://encrypted-tbn0.gstatic.com/x"));
+  });
   it("skips a special edition the shopper did not type", () => {
     const p = pickProduct("Stanley Quencher 40 oz", [
       { source: "DICK'S Sporting Goods", title: "Stanley x Arsenal 40 oz. Quencher", extracted_price: 55 },
