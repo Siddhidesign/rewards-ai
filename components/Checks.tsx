@@ -35,7 +35,7 @@ export function ChecksPanel({ data, note }: { data: SearchResponse; note: Explan
   ];
   return (
     <section className="panel checks">
-      <h3>How this answer was checked</h3>
+      <h2 className="panel-title">How this answer was checked</h2>
       <ul>
         {rows.map((r) => (
           <li key={r.t}>

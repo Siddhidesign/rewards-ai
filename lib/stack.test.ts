@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bestCard, rankOffers, stackOffer } from "@/lib/stack";
+import { bestCard, cardAt, rankOffers, resultKey, stackOffer } from "@/lib/stack";
+import { cards } from "@/data/cards";
 import { templateExplanation, usesOnlyKnownNumbers } from "@/lib/explain";
 import { checkStatus } from "@/lib/fresh";
 
@@ -125,5 +126,28 @@ describe("spending caps", () => {
     expect(at(200, "amex-blue-cash-everyday").dollars).toBe(6);
     expect(bestCard(200, "online_retail", ["amex-blue-cash-everyday", "citi-double-cash"])!.card.id).toBe("amex-blue-cash-everyday");
     expect(bestCard(20000, "online_retail", ["amex-blue-cash-everyday", "citi-double-cash"])!.card.id).toBe("citi-double-cash");
+  });
+});
+
+describe("cardAt", () => {
+  const card = (id: string) => cards.find((c) => c.id === id)!;
+  it("pays the same dollars the receipt shows when that card is picked", () => {
+    const offer = { title: "x", storeName: "Amazon", price: 200, url: "" };
+    const s = stackOffer(offer);
+    expect(cardAt(s, card("chase-prime-visa"))?.dollars).toBe(10);
+    expect(stackOffer(offer, ["chase-prime-visa"]).card?.dollars).toBe(10);
+  });
+  it("is null when the store does not take the card", () => {
+    expect(cardAt(stackOffer({ title: "x", storeName: "Costco", price: 200, url: "" }), card("amex-blue-cash-everyday"))).toBeNull();
+  });
+});
+
+describe("resultKey", () => {
+  const offer = { title: "x", storeName: "Best Buy", price: 199, url: "" };
+  it("stays the same when a new card does not change the answer", () => {
+    expect(resultKey(stackOffer(offer, ["citi-double-cash"]))).toBe(resultKey(stackOffer(offer, ["citi-double-cash", "cap1-quicksilver"])));
+  });
+  it("changes with the winning card", () => {
+    expect(resultKey(stackOffer(offer, ["citi-double-cash"]))).not.toBe(resultKey(stackOffer(offer, ["cap1-quicksilver"])));
   });
 });

@@ -80,6 +80,11 @@ button { font: inherit; color: inherit; }
 .lede { font-size: 18px; color: var(--muted); margin: 16px 0 0; max-width: 34em; }
 .search { position: relative; display: flex; gap: 8px; margin-top: 28px; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--r); padding: 6px; box-shadow: var(--shadow); }
 .hero.compact .search { margin-top: 8px; }
+/* /app?q=... is a search from the first paint: the same layout, before the script has loaded. */
+[data-q] .hero { display: block; padding-block: 8px 12px; }
+[data-q] .hero .search { margin-top: 8px; }
+[data-q] .hero :is(.app-h1, .lede, .trust) { display: none; }
+[data-q] .results-anchor:not(:has(~ .results)) { min-height: 100vh; }
 .search:focus-within { border-color: var(--brand); }
 .search-icon { position: absolute; left: 18px; top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--muted); }
 .search input { flex: 1; height: 52px; font-family: inherit; border: 0; background: transparent; color: var(--ink); font-size: 17px; padding: 0 8px 0 42px; outline: none; }
@@ -98,7 +103,8 @@ button { font: inherit; color: inherit; }
 .trust svg { color: var(--good); }
 
 /* Results */
-.results { padding-block: 8px 48px; scroll-margin-top: 72px; }
+/* At least a screen tall, so the page below never jumps when the answer replaces the loading log. */
+.results { min-height: 100vh; padding-block: 8px 48px; scroll-margin-top: 72px; }
 .product-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px; margin: 12px auto 16px; }
 .product-head p { margin: 4px 0 0; font-size: 14px; }
 .tag { display: inline-flex; align-items: center; height: 28px; padding: 0 12px; border-radius: var(--r); font-size: 13px; font-weight: 650; white-space: nowrap; }
@@ -124,10 +130,10 @@ button { font: inherit; color: inherit; }
 .logo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r); font-weight: 800; font-size: 14px; letter-spacing: -0.02em; border: 1px solid rgb(0 0 0 / 6%); }
 .save { color: var(--good); font-weight: 650; white-space: nowrap; }
 .panel h3 { margin-bottom: 2px; }
+.panel-title { font-size: 18px; line-height: 1.3; }
 .panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
 .panel-head p { margin: 2px 0 0; }
 .others { list-style: none; padding: 0; margin: 10px 0 0; }
-.others li { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .others li + li { border-top: 1px solid var(--line); }
 .others .logo { width: 40px; height: 40px; font-size: 13px; }
 .right { text-align: right; }
@@ -761,4 +767,78 @@ button { font: inherit; color: inherit; }
   .sp-none { grid-template-columns: minmax(0, 1fr); }
   .seg { flex: 1 1 100%; }
   .seg button { flex: 1; }
+}
+
+/* ================= Result page: compare stores, pick cards ================= */
+.product-head { flex-wrap: nowrap; }
+.product-title { font-size: clamp(20px, 2.6vw, 28px); line-height: 1.2; }
+.photo { flex: none; display: grid; place-items: center; width: 72px; height: 72px; padding: 6px; border: 1px solid var(--line); border-radius: var(--r); background: #fff; color: #6b6b70; }
+.photo img { width: 100%; height: 100%; object-fit: contain; }
+.photo svg { width: 32px; height: 32px; }
+.wrong { margin: 0 auto 12px; }
+.wrong summary { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.wrong summary::-webkit-details-marker { display: none; }
+.wrong summary:hover { color: var(--ink); }
+.wrong .chips { margin-block: 4px 8px; }
+.wrong .chip { padding-block: 8px; text-align: left; }
+
+.store-row { display: flex; align-items: center; gap: 12px; width: calc(100% + 20px); min-height: 64px; margin-inline: -10px; padding: 10px; border: 0; border-radius: var(--r); background: none; text-align: left; }
+.store-row .grow > span, .store-row .right > span { display: block; }
+button.store-row { cursor: pointer; transition: background var(--dur-fast) var(--ease); }
+button.store-row:hover { background: var(--chip); }
+button.store-row[aria-pressed="true"] { background: var(--chip); box-shadow: inset 0 0 0 2px var(--ink); }
+.others li + li { padding-top: 2px; margin-top: 2px; }
+.lowest { color: var(--good); font-weight: 650; }
+
+.strip { display: none; }
+.strip-store { flex: none; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 8px 14px 8px 10px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); text-align: left; cursor: pointer; scroll-snap-align: start; }
+.strip-store[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--ink); border-color: var(--ink); }
+.strip-store > span:last-child > span { display: block; line-height: 1.35; white-space: nowrap; }
+.strip-store .logo { font-size: 11px; border-radius: 10px; }
+.strip-name { font-size: 13px; color: var(--muted); }
+.strip-price { font-size: 15px; font-weight: 650; }
+.strip-price em { margin-left: 6px; font-size: 12px; font-style: normal; color: var(--good); }
+
+.receipt:focus { outline: none; }
+.receipt.settled, .receipt.settled .rc-line, .receipt.settled .rc-total { animation: none; }
+.rc-compare { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-top: 12px; padding: 8px 8px 8px 14px; min-height: 52px; border-radius: var(--r); background: var(--warn-soft); color: var(--warn); font-size: 14.5px; }
+.rc-compare.good { background: var(--good-soft); color: var(--good); font-weight: 600; }
+.rc-compare .btn { min-height: 44px; color: var(--ink); }
+.rc-cards { min-height: 44px; padding: 0; border: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.rc-line.card { padding-bottom: 0; }
+.rc-more { display: none; }
+.picker { padding: 14px; margin-bottom: 8px; border-radius: var(--r); background: var(--chip); }
+.picker p { margin: 0; }
+.picker .card-list { margin-block: 8px 4px; max-height: none; }
+.picker .card-list.all { max-height: 460px; }
+.picker .card-row { min-height: 56px; padding-inline: 6px; }
+.picker .card-row:hover { background: var(--surface); }
+.picker .card-row .grow > span { display: block; line-height: 1.35; }
+.picker .card-row input { flex: none; margin: 0; }
+.picker-total { display: none; }
+.card-pays { font-weight: 650; }
+
+@media (max-width: 860px) {
+  .strip { display: flex; gap: 8px; margin-inline: calc(-1 * max(5vw, 16px)); padding: 6px max(5vw, 16px); margin-block: -6px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: max(5vw, 16px); scrollbar-width: none; position: relative; }
+  .strip::-webkit-scrollbar { display: none; }
+}
+@media (max-width: 520px) {
+  /* The two prices come first; the math folds under the card line. */
+  .receipt { display: flex; flex-direction: column; }
+  .rc-head .muted { display: none; }
+  .rc-head .tag { margin-left: 0; order: 0; }
+  .rc-head .grow { flex: 1 1 auto; }
+  .rc-head .store-name { white-space: nowrap; }
+  .rc-total { order: 1; border-top: 0; margin-top: 4px; }
+  .rc-later { order: 2; }
+  .rc-lines { order: 3; margin-top: 14px; border-top: 1.5px dashed var(--line); padding-top: 6px; }
+  .rc-more { order: 4; display: block; min-height: 44px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; text-align: left; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .rc-lines:not(.all) .rc-line:not(.card) { display: none; }
+  .product-head { gap: 12px; flex-wrap: wrap; }
+  .product-head .grow { flex: 1 1 200px; }
+  .picker { padding: 12px 8px; }
+  .picker > p { padding-inline: 6px; }
+  .picker .card-art { display: none; }
+  /* The prices are scrolled away while ticking cards, so the result follows the list. */
+  .picker .picker-total { position: sticky; bottom: 12px; display: flex; justify-content: space-between; gap: 12px; margin: 8px 0; padding: 12px 14px; border-radius: var(--r); background: var(--ink); color: var(--brand-ink); font-size: 15px; }
 }
